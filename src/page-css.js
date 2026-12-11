@@ -1,4 +1,4 @@
-import { hitRect, mount } from './mount.js';
+import { hitRect, mount, startScale } from './mount.js';
 
 /** Returns the diagram rules only (nodes, regions, arrows, badges, animation), scoped to the prefixed svg id. */
 export const diagramRulesCss = (p = '') => `#${p}map{display:block}
@@ -69,6 +69,7 @@ export function pageScript(storageKey, p = '') {
   const key = JSON.stringify(storageKey).slice(1, -1).replace(/'/g, "\\'").replace(/</g, '\\u003c');
   return `(function () {
 ${hitRect.toString()}
+${startScale.toString()}
 ${mount.toString()}
   var map = document.getElementById('${p}map');
   var picks = document.querySelectorAll('[data-pick]'), cards = document.querySelectorAll('[data-card]');

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Legend chips and step-card keys carry their own flow colour (`var(--fA,<light hex>)`) and `embedHtml` scopes the theme to `[data-arch-legend="<idPrefix>"]`, so they draw outside the diagram frame.
+- `mount` refits when the frame width changes (ResizeObserver) and returns `refit()`; `dispose` disconnects the observer.
+- Frames below 720 px start at 0.7 scale and pan (`startScale`); before, only when the fit scale fell under 0.6.
+- Link hit areas are sized at the rounded svg width and height, so they stay at least `minHit` screen px (measured 43.9 at 1280 before).
+
 ## 0.3.0
 
 - `embedHtml(model, options)`: embed mode gets the same pan hint ("Drag or scroll inside the frame to pan.") and zoom out / Fit / in buttons as `toHtml` pages, CSS scoped to the prefix; `mount(root, { idPrefix, onActivate })` wires them (the page script inlines the same `mount`).

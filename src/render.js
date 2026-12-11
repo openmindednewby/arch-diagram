@@ -7,6 +7,7 @@ import { defaultLabels } from './labels.js';
 import { version } from './version.js';
 import { esc } from './esc.js';
 import { nodeSvg } from './node-svg.js';
+import { resolveTheme } from './theme.js';
 
 const PULSE = '3 21';
 const PREFIX = /^([A-Za-z][A-Za-z0-9_-]*)?$/;
@@ -39,14 +40,16 @@ function badgeSvg(b) {
   return `<g class="badge" data-f="${f.id}" data-flow="${f.id}"><title>${esc(`${label}: ${b.r.step[2]}`)}</title><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="7" fill="var(--f${f.id})"/>${txt}</g>`;
 }
 
-function legendHtml(flows, labels) {
-  const all = `<button type="button" class="chip" data-pick="all" aria-pressed="true" data-testid="flow-all">${esc(labels.allFlows)}</button>`;
-  const chips = flows.map((f) => `<button type="button" class="chip" data-pick="${f.id}" aria-pressed="false" data-testid="flow-${f.id}"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="var(--f${f.id})" stroke-width="3" ${f.dash ? `stroke-dasharray="${f.dash}"` : ''}/></svg><b>${f.id}</b>${esc(f.name)}</button>`).join('\n');
+const swatchColours = (flows, theme) => new Map(flows.map((f, i) => [f.id, `var(--f${f.id},${theme.flowsLight[i % theme.flowsLight.length]})`]));
+
+function legendHtml(flows, labels, colour, p) {
+  const all = `<button type="button" class="chip" data-pick="all" aria-pressed="true" data-testid="flow-all" data-arch-legend="${p}">${esc(labels.allFlows)}</button>`;
+  const chips = flows.map((f) => `<button type="button" class="chip" data-pick="${f.id}" aria-pressed="false" data-testid="flow-${f.id}" data-arch-legend="${p}"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="${colour.get(f.id)}" stroke-width="3" ${f.dash ? `stroke-dasharray="${f.dash}"` : ''}/></svg><b>${f.id}</b>${esc(f.name)}</button>`).join('\n');
   return `${all}\n${chips}`;
 }
 
-function cardsHtml(flows, name) {
-  return flows.map((f) => `<section class="card" data-card="${f.id}"><h3><span class="key" style="background:var(--f${f.id})">${f.id}</span>${esc(f.name)}</h3><ol>${f.steps.map(([a, b, t], i) => `<li><span class="sn">${f.id}${i + 1}</span><span><strong>${esc(name(a))} → ${esc(name(b))}</strong> ${esc(t)}</span></li>`).join('')}</ol></section>`).join('\n');
+function cardsHtml(flows, name, colour, p) {
+  return flows.map((f) => `<section class="card" data-card="${f.id}" data-arch-legend="${p}"><h3><span class="key" style="background:${colour.get(f.id)}">${f.id}</span>${esc(f.name)}</h3><ol>${f.steps.map(([a, b, t], i) => `<li><span class="sn">${f.id}${i + 1}</span><span><strong>${esc(name(a))} → ${esc(name(b))}</strong> ${esc(t)}</span></li>`).join('')}</ol></section>`).join('\n');
 }
 
 const ISOLATION = { dim: 'opacity:.07;animation:none', hide: 'display:none' };
@@ -81,6 +84,7 @@ export function render(model, options = {}) {
   const regionSvg = m.regions.map((r) => { const l = labelRect(r); return `<g class="region${r.later ? ' later' : ''}" data-region="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10"/><text x="${l.x + 4}" y="${l.y + 13}">${esc(r.label)}</text></g>`; }).join('\n');
   const markers = m.flows.map((f) => `<marker id="${p}m${f.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--f${f.id})"/></marker>`).join('');
   const title = model.page?.svgTitle ?? labels.svgTitle;
+  const colour = swatchColours(m.flows, resolveTheme(model.theme));
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" id="${p}map" class="anim" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" role="${m.nodes.some((n) => n.href) ? 'group' : 'img'}" aria-labelledby="${p}map-title" data-arch-diagram="${version}">`,
     `<title id="${p}map-title">${esc(title)}</title>`,
@@ -93,8 +97,8 @@ export function render(model, options = {}) {
   ].join('\n');
   return {
     svg,
-    legend: legendHtml(m.flows, labels),
-    cards: cardsHtml(m.flows, name),
+    legend: legendHtml(m.flows, labels, colour, p),
+    cards: cardsHtml(m.flows, name, colour, p),
     css: diagramCss(m.flows, m.nodes, p, flowIsolationOf(options)),
     width: m.width,
     height: m.height,

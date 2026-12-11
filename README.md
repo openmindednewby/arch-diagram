@@ -24,8 +24,9 @@ writeHtml(model, 'docs/architecture-master.html');
 | `render(model, { labels, idPrefix, flowIsolation })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts, crossings } }`; pure, browser-safe |
 | `embedCss(model, { idPrefix, flowIsolation })` | CSS for one diagram inside a host page, every rule and variable scoped to `#<idPrefix>map` |
 | `embedHtml(model, { idPrefix, flowIsolation, labels })` | `{ html, css, legend, cards, width, height, stats }`: pan hint, zoom out / Fit / in buttons and the framed svg for a host page; CSS scoped to `#<idPrefix>tools` / `#<idPrefix>frame` / `#<idPrefix>map` |
-| `mount(root, { idPrefix, onActivate, minHit })` | Browser: wires zoom, drag-pan, link nodes (click or Enter calls `onActivate({ id, href, event })`, default goes to `href`) and keeps link hit areas at least `minHit` (44) screen px at any zoom; returns `{ zoom, dispose }` |
+| `mount(root, { idPrefix, onActivate, minHit })` | Browser: wires zoom, drag-pan, link nodes (click or Enter calls `onActivate({ id, href, event })`, default goes to `href`) and keeps link hit areas at least `minHit` (44) screen px at any zoom and at the rounded svg size; starts at `startScale` and refits when the frame width changes (ResizeObserver) or on `refit()`; returns `{ zoom, refit, dispose }` |
 | `hitRect(box, scale, min)` | The box grown around its centre to at least `min` screen px per side at `scale` |
+| `startScale(frameWidth, diagramWidth)` | 0.7 below a 720 px frame (the frame pans), else the fit scale capped at 1.25 |
 | `findCrossings(routed)` | pairs of arrows with no shared end node whose paths cross |
 | `toHtml(model, { labels, idPrefix, flowIsolation })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
 | `writeHtml(model, path)` (`/node` only) | writes the page; returns `{ out, ...stats }` |

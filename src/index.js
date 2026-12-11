@@ -5,7 +5,7 @@ export { validateModel, assertValid } from './validate.js';
 export { makeGrid, route, findPath, pathD } from './router.js';
 export { findCrossings, crossingLabels } from './crossings.js';
 export { embedCss, embedHtml } from './embed.js';
-export { mount, hitRect } from './mount.js';
+export { mount, hitRect, startScale } from './mount.js';
 export { nodeBadgeWidth } from './node-svg.js';
 export { diagramRulesCss } from './page-css.js';
 export { defaultTheme, resolveTheme, themeCss } from './theme.js';

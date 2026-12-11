@@ -18,6 +18,6 @@ export function embedHtml(model, options = {}) {
   const out = render(model, options);
   const theme = resolveTheme(model.theme), ids = model.flows.map((f) => f.id);
   const html = `${toolsHtml(labels, p)}\n<div class="frame" id="${p}frame">\n${out.svg}\n</div>`;
-  const css = [embedCss(model, options), themeCss(theme, ids, `#${p}tools`), themeCss(theme, ids, `#${p}frame`), toolsCss(`#${p}tools`, `#${p}frame`)].join('\n');
+  const css = [embedCss(model, options), themeCss(theme, ids, `[data-arch-legend="${p}"]`), themeCss(theme, ids, `#${p}tools`), themeCss(theme, ids, `#${p}frame`), toolsCss(`#${p}tools`, `#${p}frame`)].join('\n');
   return { html, css, legend: out.legend, cards: out.cards, width: out.width, height: out.height, stats: out.stats };
 }

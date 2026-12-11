@@ -6,6 +6,7 @@ import { embedHtml } from '../src/embed.js';
 import { hitRect, mount } from '../src/mount.js';
 import { validateModel } from '../src/validate.js';
 import { autoModel } from './fixture.mjs';
+import { el, fakeDiagram as makeDiagram } from './fake-dom.mjs';
 
 const linked = () => {
   const model = autoModel();
@@ -13,38 +14,7 @@ const linked = () => {
   return model;
 };
 
-function el(attrs = {}, extra = {}) {
-  const listeners = {};
-  const classes = new Set();
-  return {
-    attrs: { ...attrs },
-    listeners,
-    getAttribute(k) { return this.attrs[k] ?? null; },
-    setAttribute(k, v) { this.attrs[k] = String(v); },
-    addEventListener(t, f) { (listeners[t] ??= []).push(f); },
-    removeEventListener(t, f) { listeners[t] = (listeners[t] ?? []).filter((g) => g !== f); },
-    fire(t, e) { (listeners[t] ?? []).forEach((f) => f(e)); },
-    closest(sel) { return sel.includes('[data-href]') && this.attrs['data-href'] ? this : null; },
-    classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) },
-    ...extra,
-  };
-}
-
-function fakeDiagram(svg, onActivate) {
-  const box = svg.match(/data-box="([^"]+)"/)[1];
-  const hit = el({ 'data-box': box });
-  const node = el({ 'data-href': '#part-3', 'data-node': 'web' });
-  const map = el({ viewBox: svg.match(/viewBox="([^"]+)"/)[1] }, { querySelectorAll: () => [hit] });
-  const buttons = ['out', 'fit', 'in'].map((z) => el({ 'data-zoom': z }));
-  const tools = el({}, { querySelectorAll: () => buttons });
-  const frame = el({}, { clientWidth: 400 });
-  const assigned = [];
-  const win = el({}, { location: { assign: (h) => assigned.push(h) } });
-  const byId = { '#map': map, '#frame': frame, '#tools': tools };
-  const root = { defaultView: win, querySelector: (s) => byId[s] };
-  const api = mount(root, { onActivate });
-  return { api, hit, node, map, buttons, assigned };
-}
+const fakeDiagram = (svg, onActivate) => makeDiagram(svg, mount, { onActivate });
 
 const press = (key, target) => ({ key, target, preventDefault() {} });
 

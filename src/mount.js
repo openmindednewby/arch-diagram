@@ -1,26 +1,34 @@
 /** Returns a box grown around its centre so it measures at least min screen px on each side at the given scale. */
 export function hitRect(box, scale, min) {
-  var w = Math.max(box.w, min / scale), h = Math.max(box.h, min / scale);
+  var need = Math.ceil((min / scale) * 1000) / 1000;
+  var w = Math.max(box.w, need), h = Math.max(box.h, need);
   return { x: box.x - (w - box.w) / 2, y: box.y - (h - box.h) / 2, w: w, h: h };
 }
 
-/** Wires zoom, drag-pan, link-node activation and 44 px hit areas for one rendered diagram. */
+/** Returns the start scale for a frame width: 0.7 below 720 px so the frame pans, else the fit scale capped at 1.25. */
+export function startScale(frameWidth, diagramWidth) {
+  return frameWidth < 720 ? 0.7 : Math.min(1.25, (frameWidth - 2) / diagramWidth);
+}
+
+/** Wires zoom, drag-pan, link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
 export function mount(root, options) {
   var o = options || {}, p = o.idPrefix || '', min = o.minHit || 44;
   var doc = root.ownerDocument || root, win = doc.defaultView;
   var map = root.querySelector('#' + p + 'map'), frame = root.querySelector('#' + p + 'frame'), tools = root.querySelector('#' + p + 'tools');
-  var vb = map.getAttribute('viewBox').split(' ').map(Number), W = vb[2], H = vb[3], scale = 1, drag = null;
+  var vb = map.getAttribute('viewBox').split(' ').map(Number), W = vb[2], H = vb[3], scale = 1, drag = null, lastWidth = -1;
   var hits = Array.prototype.slice.call(map.querySelectorAll('[data-href] .hit'));
   function apply() {
-    map.setAttribute('width', Math.round(W * scale)); map.setAttribute('height', Math.round(H * scale));
-    hits.forEach(function (h) {
-      var b = h.getAttribute('data-box').split(' ').map(Number);
-      var r = hitRect({ x: b[0], y: b[1], w: b[2], h: b[3] }, scale, min);
-      h.setAttribute('x', r.x); h.setAttribute('y', r.y); h.setAttribute('width', r.w); h.setAttribute('height', r.h);
+    var w = Math.max(1, Math.round(W * scale)), h = Math.max(1, Math.round(H * scale)), shown = Math.min(w / W, h / H);
+    map.setAttribute('width', w); map.setAttribute('height', h);
+    hits.forEach(function (el) {
+      var b = el.getAttribute('data-box').split(' ').map(Number);
+      var r = hitRect({ x: b[0], y: b[1], w: b[2], h: b[3] }, shown, min);
+      el.setAttribute('x', r.x); el.setAttribute('y', r.y); el.setAttribute('width', r.w); el.setAttribute('height', r.h);
     });
   }
   function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
   function zoom(z) { scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8))); apply(); return scale; }
+  function refit() { lastWidth = frame.clientWidth; scale = startScale(lastWidth, W); apply(); return scale; }
   if (tools) tools.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoom(b.getAttribute('data-zoom')); }); });
   function activate(e) {
     var g = e.target.closest('[data-href]');
@@ -37,11 +45,18 @@ export function mount(root, options) {
   }
   function onMove(e) { if (!drag) return; frame.scrollLeft = drag.l - (e.clientX - drag.x); frame.scrollTop = drag.t - (e.clientY - drag.y); }
   function onUp() { drag = null; frame.classList.remove('dragging'); }
+  function onResize() { if (frame.clientWidth !== lastWidth) refit(); }
   map.addEventListener('click', activate); map.addEventListener('keydown', onKey);
   frame.addEventListener('pointerdown', onDown); win.addEventListener('pointermove', onMove); win.addEventListener('pointerup', onUp);
-  var f = fit(); scale = f < 0.6 ? 0.7 : f; apply();
+  var observer = win.ResizeObserver ? new win.ResizeObserver(onResize) : null;
+  if (observer) observer.observe(frame);
+  refit();
   return {
     zoom: zoom,
-    dispose: function () { win.removeEventListener('pointermove', onMove); win.removeEventListener('pointerup', onUp); },
+    refit: refit,
+    dispose: function () {
+      win.removeEventListener('pointermove', onMove); win.removeEventListener('pointerup', onUp);
+      if (observer) observer.disconnect();
+    },
   };
 }
