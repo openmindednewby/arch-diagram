@@ -3,6 +3,7 @@ import { resolveTheme, themeCss } from './theme.js';
 import { pageCss, cardsCss, pageScript } from './page-css.js';
 import { defaultLabels } from './labels.js';
 import { generator } from './version.js';
+import { toolsHtml } from './tools.js';
 
 const optional = (cls, text) => (text ? `<p class="${cls}">${esc(text)}</p>\n` : '');
 
@@ -34,11 +35,7 @@ ${optional('kicker', page.kicker)}<h1>${esc(page.heading ?? page.title ?? labels
 ${optional('lede', page.lede)}<div class="controls" role="group" aria-label="${esc(labels.showOneFlow)}">
 ${out.legend}
 </div>
-<div class="tools">
-<button type="button" class="switch" role="switch" aria-checked="true" id="${p}anim" data-testid="anim-switch"><span class="track" aria-hidden="true"></span>${esc(labels.animation)}</button>
-<span class="hint" id="${p}hint">${esc(labels.panHint)}</span>
-<span class="zoom" role="group" aria-label="${esc(labels.zoom)}"><button type="button" data-zoom="out" aria-label="${esc(labels.zoomOut)}">−</button><button type="button" data-zoom="fit" aria-label="${esc(labels.zoomFitLabel)}">${esc(labels.zoomFit)}</button><button type="button" data-zoom="in" aria-label="${esc(labels.zoomIn)}">+</button></span>
-</div>
+${toolsHtml(labels, p, `<button type="button" class="switch" role="switch" aria-checked="true" id="${p}anim" data-testid="anim-switch"><span class="track" aria-hidden="true"></span>${esc(labels.animation)}</button>\n`)}
 <div class="frame" id="${p}frame">
 ${out.svg}
 </div>
@@ -47,7 +44,7 @@ ${out.cards}
 </div>
 ${optional('foot', page.foot)}</div>
 <script>
-${pageScript(out.width, out.height, page.storageKey ?? 'arch-diagram-anim', p)}
+${pageScript(page.storageKey ?? 'arch-diagram-anim', p)}
 </script>
 </body>
 </html>

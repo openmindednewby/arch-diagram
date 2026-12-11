@@ -5,21 +5,16 @@ import { assertValid } from './validate.js';
 import { placeBadges } from './badges.js';
 import { defaultLabels } from './labels.js';
 import { version } from './version.js';
+import { esc } from './esc.js';
+import { nodeSvg } from './node-svg.js';
 
 const PULSE = '3 21';
 const PREFIX = /^([A-Za-z][A-Za-z0-9_-]*)?$/;
 
-/** Escapes text for HTML and SVG content and attributes. */
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export { esc };
 
 const labelRect = (r) => ({ x: r.x + 8, y: r.y + 6, w: r.label.length * 6.9 + 8, h: 18 });
 const dashLen = (d) => (d ? d.split(' ').map(Number).reduce((a, b) => a + b, 0) : 24);
-
-function nodeSvg(n, flowsIn) {
-  const lines = n.s.map((s, i) => `<text class="ns" x="${n.x + 10}" y="${n.y + 37 + i * 15}">${esc(s)}</text>`).join('');
-  const count = n.count ? `<text class="nc" x="${n.x + n.w - 8}" y="${n.y + 21}">×${n.count}</text>` : '';
-  return `<g class="node${n.later ? ' later' : ''}" data-node="${n.id}" data-kind="${esc(n.kind ?? 'node')}" data-in="${[...flowsIn].join(' ')}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.shape === 'actor' ? 16 : 6}"/><text class="nt" x="${n.x + 10}" y="${n.y + 21}">${esc(n.t)}</text>${lines}${count}</g>`;
-}
 
 /** Returns the id prefix from the options; throws when it cannot start an HTML id and CSS selector. */
 export function idPrefixOf(options = {}) {
@@ -87,7 +82,7 @@ export function render(model, options = {}) {
   const markers = m.flows.map((f) => `<marker id="${p}m${f.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--f${f.id})"/></marker>`).join('');
   const title = model.page?.svgTitle ?? labels.svgTitle;
   const svg = [
-    `<svg xmlns="http://www.w3.org/2000/svg" id="${p}map" class="anim" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" role="img" aria-labelledby="${p}map-title" data-arch-diagram="${version}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" id="${p}map" class="anim" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" role="${m.nodes.some((n) => n.href) ? 'group' : 'img'}" aria-labelledby="${p}map-title" data-arch-diagram="${version}">`,
     `<title id="${p}map-title">${esc(title)}</title>`,
     `<defs>${markers}</defs>`,
     regionSvg,

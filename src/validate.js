@@ -13,6 +13,12 @@ function checkIds(model, errors) {
   return seen;
 }
 
+function checkNodeOptions(n, errors) {
+  if (n.badge !== undefined && !(Number.isInteger(n.badge) && n.badge >= 0 && n.badge < 1000)) errors.push(`node ${n.id}: badge must be an integer from 0 to 999`);
+  if (n.href !== undefined && (typeof n.href !== 'string' || n.href === '')) errors.push(`node ${n.id}: href must be a non-empty string`);
+  if (n.ariaLabel !== undefined && typeof n.ariaLabel !== 'string') errors.push(`node ${n.id}: ariaLabel must be a string`);
+}
+
 function checkPlacement(model, errors) {
   const regionIds = new Set(model.regions.map((r) => r.id));
   for (const r of model.regions) if (typeof r.label !== 'string') errors.push(`region ${r.id}: label is required`);
@@ -20,6 +26,7 @@ function checkPlacement(model, errors) {
   for (const n of model.nodes) {
     if (typeof n.t !== 'string' || n.t === '') errors.push(`node ${n.id}: t (title) is required`);
     if (n.count !== undefined && !(Number.isInteger(n.count) && n.count > 1)) errors.push(`node ${n.id}: count must be an integer above 1`);
+    checkNodeOptions(n, errors);
     if (hasBox(n)) { if (!Number.isFinite(n.w) || !Number.isFinite(n.h)) errors.push(`node ${n.id}: a fixed node needs w and h`); continue; }
     if (!regionIds.has(n.region)) errors.push(`node ${n.id}: needs x/y or a known region`);
     else if (Number.isFinite(model.regions.find((r) => r.id === n.region).x)) errors.push(`node ${n.id}: auto node in fixed region ${n.region}`);

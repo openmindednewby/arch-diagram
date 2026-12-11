@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- `embedHtml(model, options)`: embed mode gets the same pan hint ("Drag or scroll inside the frame to pan.") and zoom out / Fit / in buttons as `toHtml` pages, CSS scoped to the prefix; `mount(root, { idPrefix, onActivate })` wires them (the page script inlines the same `mount`).
+- Node `badge` (integer 0-999): a number badge drawn like the step badges.
+- Node `href` (+ optional `ariaLabel`): `tabindex="0"`, `role="link"`, `aria-label`, Enter or click activates (`onActivate` or go to `href`), visible focus ring; the svg is `role="group"` when a node links.
+- Link nodes keep a hit area of at least 44 x 44 screen px at any zoom (`hitRect`, `minHit`).
+- Models without `badge` / `href` render the same svg as 0.2.1.
+
 ## 0.2.1
 
 - Two unrelated arrows running along the same line now count as a crossing in `findCrossings` and `stats.crossings`; the strict search no longer lets an arrow share a grid cell lengthwise with an unrelated arrow (stacked nodes whose port stubs met drew a hidden crossing).

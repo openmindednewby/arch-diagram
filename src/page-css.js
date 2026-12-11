@@ -1,3 +1,5 @@
+import { hitRect, mount } from './mount.js';
+
 /** Returns the diagram rules only (nodes, regions, arrows, badges, animation), scoped to the prefixed svg id. */
 export const diagramRulesCss = (p = '') => `#${p}map{display:block}
 #${p}map .region rect{fill:var(--region);stroke:var(--line);stroke-width:1.5}
@@ -14,7 +16,22 @@ export const diagramRulesCss = (p = '') => `#${p}map{display:block}
 #${p}map .badge text{font:700 9.5px/1 var(--mono);fill:var(--badge-ink);text-anchor:middle}
 #${p}map.anim .fp.dashed,#${p}map.anim .pulse{animation:${p}run var(--D) linear infinite}
 #${p}map.anim .pulse{opacity:.9}
+#${p}map .nb rect{fill:var(--accent);stroke:none}
+#${p}map .nb text{font:700 9.5px/1 var(--mono);fill:var(--badge-ink);text-anchor:middle}
+#${p}map .node rect.hit{fill:transparent;stroke:none;pointer-events:all}
+#${p}map .node[data-href]{cursor:pointer;outline:none}
+#${p}map .node[data-href]:focus-visible>rect:first-child{stroke:var(--focus);stroke-width:3}
 @keyframes ${p}run{to{stroke-dashoffset:var(--L)}}`;
+
+/** Returns the zoom group, pan hint and frame rules for a tools selector and a frame selector. */
+export const toolsCss = (t, f) => `${t}{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
+${t} .zoom{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+${t} .zoom button{min-width:48px;min-height:44px;border:0;background:var(--raised);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
+${t} .zoom button+button{border-left:1px solid var(--line)}
+${t} .hint{font-size:13px;color:var(--muted)}
+${t} button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+${f}{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 40px);cursor:grab;touch-action:pan-x pan-y}
+${f}.dragging{cursor:grabbing}`;
 
 /** Returns the page CSS with the diagram selectors scoped to the prefixed svg id. */
 export const pageCss = (p = '') => `*{box-sizing:border-box}
@@ -29,18 +46,12 @@ h1{font-size:clamp(24px,4.5vw,34px);line-height:1.1;letter-spacing:-.015em;margi
 .chip b{font:700 12px/1 var(--mono);color:var(--muted)}
 .chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--accent-soft)}
 .chip:hover{border-color:var(--node-line)}
-.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}
 .switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:22px;background:var(--raised);color:var(--ink);font:600 14px/1 var(--sans);cursor:pointer}
 .switch .track{width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background .2s}
 .switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--raised);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
 .switch[aria-checked="true"] .track{background:var(--accent)}
 .switch[aria-checked="true"] .track::after{transform:translateX(16px)}
-.zoom{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.zoom button{min-width:48px;min-height:44px;border:0;background:var(--raised);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer}
-.zoom button+button{border-left:1px solid var(--line)}
-.hint{font-size:13px;color:var(--muted)}
-.frame{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 40px);cursor:grab;touch-action:pan-x pan-y}
-.frame.dragging{cursor:grabbing}
+${toolsCss('.tools', '.frame')}
 ${diagramRulesCss(p)}`;
 
 export const cardsCss = `.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:20px}
@@ -53,11 +64,13 @@ export const cardsCss = `.cards{display:grid;grid-template-columns:repeat(auto-f
 .sn{font:700 12px/1.6 var(--mono);color:var(--muted)}
 .foot{margin-top:20px;font-size:13px;color:var(--muted);max-width:80ch}`;
 
-/** Returns the page script: flow isolation, animation switch with stored choice, zoom and drag-pan. */
-export function pageScript(width, height, storageKey, p = '') {
+/** Returns the page script: flow isolation, animation switch with stored choice, zoom and drag-pan and link nodes. */
+export function pageScript(storageKey, p = '') {
   const key = JSON.stringify(storageKey).slice(1, -1).replace(/'/g, "\\'").replace(/</g, '\\u003c');
   return `(function () {
-  var map = document.getElementById('${p}map'), frame = document.getElementById('${p}frame');
+${hitRect.toString()}
+${mount.toString()}
+  var map = document.getElementById('${p}map');
   var picks = document.querySelectorAll('[data-pick]'), cards = document.querySelectorAll('[data-card]');
   function show(id) {
     if (id === 'all') map.removeAttribute('data-only'); else map.setAttribute('data-only', id);
@@ -78,24 +91,6 @@ export function pageScript(width, height, storageKey, p = '') {
   var saved = stored();
   setAnim(saved ? saved === 'on' : !reduce);
   sw.addEventListener('click', function () { var on = sw.getAttribute('aria-checked') !== 'true'; setAnim(on); store(on ? 'on' : 'off'); });
-  var W = ${width}, H = ${height}, scale = 1;
-  function apply() { map.setAttribute('width', Math.round(W * scale)); map.setAttribute('height', Math.round(H * scale)); }
-  function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
-  function initial() { var f = fit(); scale = f < 0.6 ? 0.7 : f; apply(); }
-  document.querySelectorAll('[data-zoom]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var z = b.getAttribute('data-zoom');
-      scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8)));
-      apply();
-    });
-  });
-  var drag = null;
-  frame.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.target.closest('button')) return;
-    drag = { x: e.clientX, y: e.clientY, l: frame.scrollLeft, t: frame.scrollTop }; frame.classList.add('dragging');
-  });
-  window.addEventListener('pointermove', function (e) { if (!drag) return; frame.scrollLeft = drag.l - (e.clientX - drag.x); frame.scrollTop = drag.t - (e.clientY - drag.y); });
-  window.addEventListener('pointerup', function () { drag = null; frame.classList.remove('dragging'); });
-  initial();
+  mount(document, { idPrefix: '${p}' });
 })();`;
 }

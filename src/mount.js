@@ -1,0 +1,47 @@
+/** Returns a box grown around its centre so it measures at least min screen px on each side at the given scale. */
+export function hitRect(box, scale, min) {
+  var w = Math.max(box.w, min / scale), h = Math.max(box.h, min / scale);
+  return { x: box.x - (w - box.w) / 2, y: box.y - (h - box.h) / 2, w: w, h: h };
+}
+
+/** Wires zoom, drag-pan, link-node activation and 44 px hit areas for one rendered diagram. */
+export function mount(root, options) {
+  var o = options || {}, p = o.idPrefix || '', min = o.minHit || 44;
+  var doc = root.ownerDocument || root, win = doc.defaultView;
+  var map = root.querySelector('#' + p + 'map'), frame = root.querySelector('#' + p + 'frame'), tools = root.querySelector('#' + p + 'tools');
+  var vb = map.getAttribute('viewBox').split(' ').map(Number), W = vb[2], H = vb[3], scale = 1, drag = null;
+  var hits = Array.prototype.slice.call(map.querySelectorAll('[data-href] .hit'));
+  function apply() {
+    map.setAttribute('width', Math.round(W * scale)); map.setAttribute('height', Math.round(H * scale));
+    hits.forEach(function (h) {
+      var b = h.getAttribute('data-box').split(' ').map(Number);
+      var r = hitRect({ x: b[0], y: b[1], w: b[2], h: b[3] }, scale, min);
+      h.setAttribute('x', r.x); h.setAttribute('y', r.y); h.setAttribute('width', r.w); h.setAttribute('height', r.h);
+    });
+  }
+  function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
+  function zoom(z) { scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8))); apply(); return scale; }
+  if (tools) tools.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoom(b.getAttribute('data-zoom')); }); });
+  function activate(e) {
+    var g = e.target.closest('[data-href]');
+    if (!g) return;
+    e.preventDefault();
+    var href = g.getAttribute('data-href');
+    if (o.onActivate) o.onActivate({ id: g.getAttribute('data-node'), href: href, event: e });
+    else win.location.assign(href);
+  }
+  function onKey(e) { if (e.key === 'Enter') activate(e); }
+  function onDown(e) {
+    if (e.pointerType !== 'mouse' || e.target.closest('button,[data-href]')) return;
+    drag = { x: e.clientX, y: e.clientY, l: frame.scrollLeft, t: frame.scrollTop }; frame.classList.add('dragging');
+  }
+  function onMove(e) { if (!drag) return; frame.scrollLeft = drag.l - (e.clientX - drag.x); frame.scrollTop = drag.t - (e.clientY - drag.y); }
+  function onUp() { drag = null; frame.classList.remove('dragging'); }
+  map.addEventListener('click', activate); map.addEventListener('keydown', onKey);
+  frame.addEventListener('pointerdown', onDown); win.addEventListener('pointermove', onMove); win.addEventListener('pointerup', onUp);
+  var f = fit(); scale = f < 0.6 ? 0.7 : f; apply();
+  return {
+    zoom: zoom,
+    dispose: function () { win.removeEventListener('pointermove', onMove); win.removeEventListener('pointerup', onUp); },
+  };
+}

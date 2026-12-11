@@ -23,6 +23,9 @@ writeHtml(model, 'docs/architecture-master.html');
 | --- | --- |
 | `render(model, { labels, idPrefix, flowIsolation })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts, crossings } }`; pure, browser-safe |
 | `embedCss(model, { idPrefix, flowIsolation })` | CSS for one diagram inside a host page, every rule and variable scoped to `#<idPrefix>map` |
+| `embedHtml(model, { idPrefix, flowIsolation, labels })` | `{ html, css, legend, cards, width, height, stats }`: pan hint, zoom out / Fit / in buttons and the framed svg for a host page; CSS scoped to `#<idPrefix>tools` / `#<idPrefix>frame` / `#<idPrefix>map` |
+| `mount(root, { idPrefix, onActivate, minHit })` | Browser: wires zoom, drag-pan, link nodes (click or Enter calls `onActivate({ id, href, event })`, default goes to `href`) and keeps link hit areas at least `minHit` (44) screen px at any zoom; returns `{ zoom, dispose }` |
+| `hitRect(box, scale, min)` | The box grown around its centre to at least `min` screen px per side at `scale` |
 | `findCrossings(routed)` | pairs of arrows with no shared end node whose paths cross |
 | `toHtml(model, { labels, idPrefix, flowIsolation })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
 | `writeHtml(model, path)` (`/node` only) | writes the page; returns `{ out, ...stats }` |
@@ -106,3 +109,8 @@ A node in auto layout must name a region without fixed coordinates.
 ## Test
 
 `npm test` (`node --test`).
+
+## Node options (0.3.0)
+
+- `badge`: integer 0-999, drawn as a number badge like a step badge, title moved right of it.
+- `href`: makes the node a link: `tabindex="0"`, `role="link"`, `aria-label` (`ariaLabel`, else badge + title), visible focus ring, a hit area of at least 44 x 44 screen px; the svg takes `role="group"` so the links stay in the accessibility tree.
