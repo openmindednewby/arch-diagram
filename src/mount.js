@@ -5,9 +5,10 @@ export function hitRect(box, scale, min) {
   return { x: box.x - (w - box.w) / 2, y: box.y - (h - box.h) / 2, w: w, h: h };
 }
 
-/** Returns the start scale for a frame width: 0.7 below 720 px so the frame pans, else the fit scale capped at 1.25. */
-export function startScale(frameWidth, diagramWidth) {
-  return frameWidth < 720 ? 0.7 : Math.min(1.25, (frameWidth - 2) / diagramWidth);
+/** Returns the start scale: 0.7 on a phone (viewport below 720 px) so the frame pans, else the fit scale for the frame capped at 1.25. */
+export function startScale(frameWidth, diagramWidth, viewportWidth) {
+  var vw = viewportWidth === undefined ? frameWidth : viewportWidth;
+  return vw < 720 ? 0.7 : Math.min(1.25, (frameWidth - 2) / diagramWidth);
 }
 
 /** Wires zoom, drag-pan, link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
@@ -28,7 +29,7 @@ export function mount(root, options) {
   }
   function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
   function zoom(z) { scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8))); apply(); return scale; }
-  function refit() { lastWidth = frame.clientWidth; scale = startScale(lastWidth, W); apply(); return scale; }
+  function refit() { lastWidth = frame.clientWidth; scale = startScale(lastWidth, W, win.innerWidth); apply(); return scale; }
   if (tools) tools.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoom(b.getAttribute('data-zoom')); }); });
   function activate(e) {
     var g = e.target.closest('[data-href]');

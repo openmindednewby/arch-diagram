@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- `mount` picks the 0.7 pan start from the viewport width (`window.innerWidth` below 720 px, i.e. phones), not the frame width: a 621 px frame on a 1280 desktop now fits instead of opening cut off. `startScale(frameWidth, diagramWidth, viewportWidth)`; without the third argument it keys on the frame width as in 0.3.1.
+
 ## 0.3.1
 
 - Legend chips and step-card keys carry their own flow colour (`var(--fA,<light hex>)`) and `embedHtml` scopes the theme to `[data-arch-legend="<idPrefix>"]`, so they draw outside the diagram frame.

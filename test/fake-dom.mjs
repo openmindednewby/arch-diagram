@@ -26,7 +26,7 @@ export function fakeDiagram(svg, mount, options = {}) {
   const assigned = [];
   const observers = [];
   const ResizeObserver = class { constructor(cb) { this.cb = cb; this.on = false; observers.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } };
-  const win = el({}, { location: { assign: (h) => assigned.push(h) }, ...(options.resizeObserver ? { ResizeObserver } : {}) });
+  const win = el({}, { innerWidth: options.viewportWidth, location: { assign: (h) => assigned.push(h) }, ...(options.resizeObserver ? { ResizeObserver } : {}) });
   const byId = { '#map': map, '#frame': frame, '#tools': tools };
   const root = { defaultView: win, querySelector: (s) => byId[s] };
   const api = mount(root, { onActivate: options.onActivate, minHit: options.minHit });
