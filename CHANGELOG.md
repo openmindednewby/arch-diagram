@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Two unrelated arrows running along the same line now count as a crossing in `findCrossings` and `stats.crossings`; the strict search no longer lets an arrow share a grid cell lengthwise with an unrelated arrow (stacked nodes whose port stubs met drew a hidden crossing).
+- `flowIsolation` option on `render`, `toHtml` and `embedCss`: `'dim'` (default, as before) or `'hide'` (`display:none` on the other flows when one is picked).
+
 ## 0.2.0
 
 - Browser ESM entry: `src/version.js` no longer imports package.json, so the package (or `/browser`) loads unbundled in a browser; `npm version` rewrites the version constant.

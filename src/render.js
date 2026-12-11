@@ -54,8 +54,17 @@ function cardsHtml(flows, name) {
   return flows.map((f) => `<section class="card" data-card="${f.id}"><h3><span class="key" style="background:var(--f${f.id})">${f.id}</span>${esc(f.name)}</h3><ol>${f.steps.map(([a, b, t], i) => `<li><span class="sn">${f.id}${i + 1}</span><span><strong>${esc(name(a))} → ${esc(name(b))}</strong> ${esc(t)}</span></li>`).join('')}</ol></section>`).join('\n');
 }
 
-export function diagramCss(flows, nodes, p) {
-  const dim = flows.map((f) => `#${p}map[data-only="${f.id}"] [data-f]:not([data-f="${f.id}"]){opacity:.07;animation:none}#${p}map[data-only="${f.id}"] [data-f]:not([data-f="${f.id}"]) *{animation:none}#${p}map[data-only="${f.id}"] .node:not([data-in~="${f.id}"]){opacity:.35}`).join('\n');
+const ISOLATION = { dim: 'opacity:.07;animation:none', hide: 'display:none' };
+
+/** Returns the isolation mode from the options; throws on anything but dim or hide. */
+export function flowIsolationOf(options = {}) {
+  const mode = options.flowIsolation ?? 'dim';
+  if (!Object.hasOwn(ISOLATION, mode)) throw new Error(`bad flowIsolation: ${String(mode)}`);
+  return mode;
+}
+
+export function diagramCss(flows, nodes, p, mode = 'dim') {
+  const dim = flows.map((f) => `#${p}map[data-only="${f.id}"] [data-f]:not([data-f="${f.id}"]){${ISOLATION[mode]}}#${p}map[data-only="${f.id}"] [data-f]:not([data-f="${f.id}"]) *{animation:none}#${p}map[data-only="${f.id}"] .node:not([data-in~="${f.id}"]){opacity:.35}`).join('\n');
   return nodes.some((n) => n.count) ? `${dim}\n#${p}map .nc{font:700 11px/1 var(--mono);fill:var(--muted);text-anchor:end}` : dim;
 }
 
@@ -91,7 +100,7 @@ export function render(model, options = {}) {
     svg,
     legend: legendHtml(m.flows, labels),
     cards: cardsHtml(m.flows, name),
-    css: diagramCss(m.flows, m.nodes, p),
+    css: diagramCss(m.flows, m.nodes, p, flowIsolationOf(options)),
     width: m.width,
     height: m.height,
     stats: { arrows: routed.length, failures, badgeConflicts, crossings },

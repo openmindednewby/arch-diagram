@@ -76,7 +76,8 @@ function usage(grid, cell, horiz, a, b, strict) {
   let c = 0;
   for (const e of list) {
     const shared = e.a === a || e.a === b || e.b === a || e.b === b;
-    if (e.h === horiz) c += shared ? PARALLEL : FOREIGN_PARALLEL;
+    if (e.h === horiz && shared) c += PARALLEL;
+    else if (e.h === horiz) { if (strict) return Infinity; c += FOREIGN_PARALLEL; }
     else if (shared) c += CROSS;
     else if (strict) return Infinity;
     else c += FOREIGN_CROSS;

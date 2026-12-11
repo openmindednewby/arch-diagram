@@ -21,13 +21,15 @@ writeHtml(model, 'docs/architecture-master.html');
 
 | Export | Returns |
 | --- | --- |
-| `render(model, { labels, idPrefix })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts, crossings } }`; pure, browser-safe |
-| `embedCss(model, { idPrefix })` | CSS for one diagram inside a host page, every rule and variable scoped to `#<idPrefix>map` |
+| `render(model, { labels, idPrefix, flowIsolation })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts, crossings } }`; pure, browser-safe |
+| `embedCss(model, { idPrefix, flowIsolation })` | CSS for one diagram inside a host page, every rule and variable scoped to `#<idPrefix>map` |
 | `findCrossings(routed)` | pairs of arrows with no shared end node whose paths cross |
-| `toHtml(model, { labels, idPrefix })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
+| `toHtml(model, { labels, idPrefix, flowIsolation })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
 | `writeHtml(model, path)` (`/node` only) | writes the page; returns `{ out, ...stats }` |
 | `validateModel(model)` | array of error strings, empty when valid; `render` throws on any |
 | `layoutModel(model)` | the model with x, y, w, h filled in and `width`/`height` |
+
+`flowIsolation` (default `'dim'`) sets what happens to the other flows when one is picked: `'dim'` fades them, `'hide'` removes them (`display:none`); anything else throws.
 
 `idPrefix` (default `''`) is put in front of every element id and `#id` selector the output uses (svg, title,
 arrow markers, page controls), so two or more diagrams on one page share no id. It must start with a letter.
