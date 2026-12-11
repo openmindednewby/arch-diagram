@@ -21,7 +21,9 @@ writeHtml(model, 'docs/architecture-master.html');
 
 | Export | Returns |
 | --- | --- |
-| `render(model, { labels, idPrefix })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts } }`; pure, browser-safe |
+| `render(model, { labels, idPrefix })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts, crossings } }`; pure, browser-safe |
+| `embedCss(model, { idPrefix })` | CSS for one diagram inside a host page, every rule and variable scoped to `#<idPrefix>map` |
+| `findCrossings(routed)` | pairs of arrows with no shared end node whose paths cross |
 | `toHtml(model, { labels, idPrefix })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
 | `writeHtml(model, path)` (`/node` only) | writes the page; returns `{ out, ...stats }` |
 | `validateModel(model)` | array of error strings, empty when valid; `render` throws on any |
@@ -29,6 +31,8 @@ writeHtml(model, 'docs/architecture-master.html');
 
 `idPrefix` (default `''`) is put in front of every element id and `#id` selector the output uses (svg, title,
 arrow markers, page controls), so two or more diagrams on one page share no id. It must start with a letter.
+
+`stats.crossings` lists arrow pairs that still cross (`A2 x F1`); arrows sharing an end node may cross and are not counted. Hooks: `data-region`, `data-node`, `data-kind`, `data-flow`, `data-edge`, `data-from`, `data-to`. In a browser, import the package (or `@dloizides/arch-diagram/browser`) as an ES module; no bundling needed.
 
 `stats.failures` lists steps the router could not place (e.g. `B2`); treat a non-empty list as a build failure.
 

@@ -26,12 +26,13 @@ export function resolveTheme(partial = {}) {
 const tokens = (map) => Object.entries(map).map(([k, v]) => `--${k}:${v};`).join('');
 const flowVars = (ids, palette) => ids.map((id, i) => `--f${id}:${palette[i % palette.length]}`).join(';');
 
-/** Returns the :root custom-property block for light, dark and forced themes. */
-export function themeCss(theme, flowIds) {
+/** Returns the custom-property block for light, dark and forced themes, on :root or on one scope selector. */
+export function themeCss(theme, flowIds, scope = ':root') {
   const dark = `${tokens(theme.dark)}\n${flowVars(flowIds, theme.flowsDark)}`;
+  const root = scope === ':root';
   return [
-    `:root{${tokens(theme.light)}\n${flowVars(flowIds, theme.flowsLight)};\n--mono:${theme.mono};--sans:${theme.sans}}`,
-    `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${dark}}}`,
-    `:root[data-theme="dark"]{${dark}}`,
+    `${scope}{${tokens(theme.light)}\n${flowVars(flowIds, theme.flowsLight)};\n--mono:${theme.mono};--sans:${theme.sans}}`,
+    `@media (prefers-color-scheme:dark){${root ? ':root:not([data-theme="light"])' : `:root:not([data-theme="light"]) ${scope}`}{${dark}}}`,
+    `${root ? ':root[data-theme="dark"]' : `[data-theme="dark"] ${scope}`}{${dark}}`,
   ].join('\n');
 }

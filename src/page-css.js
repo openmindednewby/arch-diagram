@@ -1,3 +1,21 @@
+/** Returns the diagram rules only (nodes, regions, arrows, badges, animation), scoped to the prefixed svg id. */
+export const diagramRulesCss = (p = '') => `#${p}map{display:block}
+#${p}map .region rect{fill:var(--region);stroke:var(--line);stroke-width:1.5}
+#${p}map .region.later rect{stroke-dasharray:6 5;stroke:var(--node-line)}
+#${p}map .region text{font:600 11px/1 var(--mono);letter-spacing:.04em;fill:var(--muted);text-transform:uppercase}
+#${p}map .node rect{fill:var(--raised);stroke:var(--node-line);stroke-width:1.2}
+#${p}map .node.later rect{stroke-dasharray:5 4}
+#${p}map .node{transition:opacity .2s}
+#${p}map .nt{font:600 13px/1 var(--sans);fill:var(--ink)}
+#${p}map .ns{font:400 11.5px/1 var(--sans);fill:var(--muted)}
+#${p}map .fp{fill:none;stroke-width:2;stroke-linejoin:round}
+#${p}map .pulse{fill:none;stroke:var(--raised);stroke-width:1;opacity:0}
+#${p}map [data-f]{transition:opacity .2s}
+#${p}map .badge text{font:700 9.5px/1 var(--mono);fill:var(--badge-ink);text-anchor:middle}
+#${p}map.anim .fp.dashed,#${p}map.anim .pulse{animation:${p}run var(--D) linear infinite}
+#${p}map.anim .pulse{opacity:.9}
+@keyframes ${p}run{to{stroke-dashoffset:var(--L)}}`;
+
 /** Returns the page CSS with the diagram selectors scoped to the prefixed svg id. */
 export const pageCss = (p = '') => `*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
@@ -23,22 +41,7 @@ h1{font-size:clamp(24px,4.5vw,34px);line-height:1.1;letter-spacing:-.015em;margi
 .hint{font-size:13px;color:var(--muted)}
 .frame{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 40px);cursor:grab;touch-action:pan-x pan-y}
 .frame.dragging{cursor:grabbing}
-#${p}map{display:block}
-#${p}map .region rect{fill:var(--region);stroke:var(--line);stroke-width:1.5}
-#${p}map .region.later rect{stroke-dasharray:6 5;stroke:var(--node-line)}
-#${p}map .region text{font:600 11px/1 var(--mono);letter-spacing:.04em;fill:var(--muted);text-transform:uppercase}
-#${p}map .node rect{fill:var(--raised);stroke:var(--node-line);stroke-width:1.2}
-#${p}map .node.later rect{stroke-dasharray:5 4}
-#${p}map .node{transition:opacity .2s}
-#${p}map .nt{font:600 13px/1 var(--sans);fill:var(--ink)}
-#${p}map .ns{font:400 11.5px/1 var(--sans);fill:var(--muted)}
-#${p}map .fp{fill:none;stroke-width:2;stroke-linejoin:round}
-#${p}map .pulse{fill:none;stroke:var(--raised);stroke-width:1;opacity:0}
-#${p}map [data-f]{transition:opacity .2s}
-#${p}map .badge text{font:700 9.5px/1 var(--mono);fill:var(--badge-ink);text-anchor:middle}
-#${p}map.anim .fp.dashed,#${p}map.anim .pulse{animation:run var(--D) linear infinite}
-#${p}map.anim .pulse{opacity:.9}
-@keyframes run{to{stroke-dashoffset:var(--L)}}`;
+${diagramRulesCss(p)}`;
 
 export const cardsCss = `.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}

@@ -21,7 +21,7 @@ describe('render', () => {
     const [a, b] = [render(model), render(model)];
 
     assert.equal(a.svg, b.svg);
-    assert.deepEqual(a.stats, { arrows: 5, failures: [], badgeConflicts: a.stats.badgeConflicts });
+    assert.deepEqual(a.stats, { arrows: 5, failures: [], badgeConflicts: a.stats.badgeConflicts, crossings: [] });
   });
 
   it('with later, actor and count nodes, emits the dashed class, round corners and the x N mark', () => {
@@ -29,7 +29,7 @@ describe('render', () => {
 
     const { svg, css } = render(model);
 
-    assert.match(svg, /<g class="node later" data-in="B">/);
+    assert.match(svg, /<g class="node later" data-node="queue" data-kind="node" data-in="B">/);
     assert.match(svg, /rx="16"\/><text class="nt"[^>]*>User</);
     assert.match(svg, /<text class="nc"[^>]*>×3<\/text>/);
     assert.match(css, /#map \.nc\{/);

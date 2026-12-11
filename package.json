@@ -19,7 +19,11 @@
   "type": "module",
   "main": "./src/index.js",
   "exports": {
-    ".": "./src/index.js",
+    ".": {
+      "browser": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./browser": "./src/index.js",
     "./node": "./src/node.js"
   },
   "files": [
@@ -34,6 +38,8 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
-    "prepublishOnly": "npm test"
-  }
+    "prepublishOnly": "npm test",
+    "version": "node scripts/write-version.mjs && git add src/version.js"
+  },
+  "browser": "./src/index.js"
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Browser ESM entry: `src/version.js` no longer imports package.json, so the package (or `/browser`) loads unbundled in a browser; `npm version` rewrites the version constant.
+- Data hooks: `data-region` on regions, `data-node` + `data-kind` (from `node.kind`, default `node`) on nodes, `data-flow` on arrow groups and badges, `data-edge` (e.g. `A1`) + `data-from` + `data-to` on each arrow path. Apps that added these by string replace must drop that step.
+- `embedCss(model, { idPrefix })`: theme variables, diagram rules and flow isolation scoped to the prefixed svg id; nothing on `:root`, `body` or `*`. Keyframes are named `<prefix>run`. `themeCss(theme, ids, scope)` takes an optional scope selector.
+- `xmlns` on the root `<svg>`, so the svg string saves as a standalone file.
+- Router avoids crossings: an arrow first searches for a path that crosses no arrow it shares no end node with, then falls back to a priced crossing; crossing or badge-blocked arrows are rerouted and the order retried (deterministic). Port stubs count as occupied. `stats.crossings` lists the pairs left (e.g. `A2 x F1`); `findCrossings` and `crossingLabels` are exported.
+- Faster routing: typed-array A* buffers and rasterised obstacles.
+
 ## 0.1.0
 
 - First version: model validation, automatic region layout, grid router, step badges, `render`, `toHtml`, `writeHtml`.

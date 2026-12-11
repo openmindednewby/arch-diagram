@@ -44,15 +44,15 @@ function bestOnSegment(r, segs, si, ctx, best) {
 /** Places one step badge per routed arrow, away from nodes, labels, other badges and other arrows. */
 export function placeBadges(routed, nodes, labels) {
   const badges = [];
-  let badgeConflicts = 0;
+  const conflicted = [];
   const ctx = { nodes, labels, badges, routed };
   for (const r of routed) {
     const segs = segsOf(r.pts);
     let best = null;
     for (let si = 0; si < segs.length; si++) best = bestOnSegment(r, segs, si, ctx, best);
     if (!best) { const [a, b] = segs[0]; best = { c: 99, box: { x: (a[0] + b[0]) / 2 - 12, y: (a[1] + b[1]) / 2 - 7, w: 24, h: 14 } }; }
-    if (best.c) badgeConflicts++;
+    if (best.c) conflicted.push(r);
     badges.push({ ...best.box, r });
   }
-  return { badges, badgeConflicts };
+  return { badges, badgeConflicts: conflicted.length, conflicted };
 }

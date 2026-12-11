@@ -1,7 +1,5 @@
-import pkg from '../package.json' with { type: 'json' };
-
-/** The package version, read from package.json. */
-export const version = pkg.version;
+/** The package version, written from package.json by scripts/write-version.mjs on every npm version. */
+export const version = '0.1.1';
 
 /** The package name and version, as written in the generator meta tag. */
-export const generator = `${pkg.name} ${pkg.version}`;
+export const generator = `@dloizides/arch-diagram ${version}`;
