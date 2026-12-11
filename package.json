@@ -1,11 +1,20 @@
 {
   "name": "@dloizides/arch-diagram",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Animated master architecture diagram from a plain model: regions, nodes and numbered flows, grid-routed orthogonal arrows, flow isolation, motion switch, light/dark. Self-contained HTML or SVG, Node and browser, no build step.",
-  "keywords": ["architecture", "diagram", "svg", "orthogonal-routing", "flows"],
+  "keywords": [
+    "architecture",
+    "diagram",
+    "svg",
+    "orthogonal-routing",
+    "flows"
+  ],
   "author": "dloizides",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/openmindednewby/arch-diagram.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openmindednewby/arch-diagram.git"
+  },
   "homepage": "https://github.com/openmindednewby/arch-diagram#readme",
   "type": "module",
   "main": "./src/index.js",
@@ -13,9 +22,16 @@
     ".": "./src/index.js",
     "./node": "./src/node.js"
   },
-  "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18.0.0" },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "prepublishOnly": "npm test"
