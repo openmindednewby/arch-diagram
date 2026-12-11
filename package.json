@@ -37,7 +37,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
     "prepublishOnly": "npm test",
     "version": "node scripts/write-version.mjs && git add src/version.js"
   },
