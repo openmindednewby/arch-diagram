@@ -2,6 +2,7 @@ import { render, esc, idPrefixOf } from './render.js';
 import { resolveTheme, themeCss } from './theme.js';
 import { pageCss, cardsCss, pageScript } from './page-css.js';
 import { defaultLabels } from './labels.js';
+import { generator } from './version.js';
 
 const optional = (cls, text) => (text ? `<p class="${cls}">${esc(text)}</p>\n` : '');
 
@@ -18,6 +19,7 @@ export function toHtml(model, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="generator" content="${esc(generator)}">
 <title>${esc(page.title ?? labels.svgTitle)}</title>
 <style>
 ${themeCss(theme, model.flows.map((f) => f.id))}

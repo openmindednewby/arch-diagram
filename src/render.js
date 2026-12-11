@@ -3,6 +3,7 @@ import { layoutModel } from './layout.js';
 import { assertValid } from './validate.js';
 import { placeBadges } from './badges.js';
 import { defaultLabels } from './labels.js';
+import { version } from './version.js';
 
 const PULSE = '3 21';
 const PREFIX = /^([A-Za-z][A-Za-z0-9_-]*)?$/;
@@ -100,7 +101,7 @@ export function render(model, options = {}) {
   const markers = m.flows.map((f) => `<marker id="${p}m${f.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--f${f.id})"/></marker>`).join('');
   const title = model.page?.svgTitle ?? labels.svgTitle;
   const svg = [
-    `<svg id="${p}map" class="anim" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" role="img" aria-labelledby="${p}map-title">`,
+    `<svg id="${p}map" class="anim" viewBox="0 0 ${m.width} ${m.height}" width="${m.width}" height="${m.height}" role="img" aria-labelledby="${p}map-title" data-arch-diagram="${version}">`,
     `<title id="${p}map-title">${esc(title)}</title>`,
     `<defs>${markers}</defs>`,
     regionSvg,
