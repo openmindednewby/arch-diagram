@@ -1,0 +1,102 @@
+# @dloizides/arch-diagram
+
+One animated master architecture diagram from a plain model: regions (where things run), nodes (what runs),
+and numbered flows (how a request moves, step by step). Arrows are routed orthogonally on an 8 px grid around
+every node and region label; each flow has its own colour, dash style and numbered step badges. The page has
+legend chips that isolate one flow, an arrow-animation switch (off under reduced motion, choice stored),
+zoom and drag-pan, light and dark themes. Same model in, byte-identical output out.
+
+Plain ES modules, no dependencies, no build step. Works in Node 18+ and the browser.
+
+## Use
+
+```js
+import { render, toHtml, validateModel } from '@dloizides/arch-diagram';
+import { writeHtml } from '@dloizides/arch-diagram/node';
+
+const { svg, legend, cards, css, stats } = render(model);
+const { html } = toHtml(model);
+writeHtml(model, 'docs/architecture-master.html');
+```
+
+| Export | Returns |
+| --- | --- |
+| `render(model, { labels, idPrefix })` | `{ svg, legend, cards, css, width, height, stats: { arrows, failures, badgeConflicts } }`; pure, browser-safe |
+| `toHtml(model, { labels, idPrefix })` | `{ html, stats }`: one self-contained page, inline CSS + JS |
+| `writeHtml(model, path)` (`/node` only) | writes the page; returns `{ out, ...stats }` |
+| `validateModel(model)` | array of error strings, empty when valid; `render` throws on any |
+| `layoutModel(model)` | the model with x, y, w, h filled in and `width`/`height` |
+
+`idPrefix` (default `''`) is put in front of every element id and `#id` selector the output uses (svg, title,
+arrow markers, page controls), so two or more diagrams on one page share no id. It must start with a letter.
+
+`stats.failures` lists steps the router could not place (e.g. `B2`); treat a non-empty list as a build failure.
+
+## Model
+
+```js
+const model = {
+  width: 1240,                // optional; canvas width in px. Auto: right-most box + 16
+  height: 944,                // optional; canvas height in px. Auto: lowest box + 16
+  routing: { seed: 237 },     // optional; positive integer. Fixed shuffle of the routing order; omit for shortest-step-first
+  regions: [
+    {
+      id: 'core',             // unique across regions and nodes; letters, digits, _ and -
+      label: 'Core services', // shown top-left, upper case
+      column: 1,              // auto layout: column index, left to right (default: list position)
+      order: 0,               // auto layout: position in the column, top to bottom (default: list position)
+      cols: 2,                // auto layout: node columns inside the region (default 1)
+      later: true,            // optional; dashed border = not built yet
+      // fixed layout instead: x, y, w, h (all four)
+    },
+  ],
+  nodes: [
+    {
+      id: 'api',
+      region: 'core',         // auto layout: the region it sits in
+      order: 1,               // auto layout: position in the region, row by row (default: list position)
+      t: 'API',               // title line
+      s: ['stateless'],       // optional; subtitle lines, one per entry; auto height grows with them
+      count: 3,               // optional; integer above 1, drawn as "x3" top-right (replicas, pods)
+      shape: 'actor',         // optional; 'actor' = round corners for people and outside systems
+      later: true,            // optional; dashed border = not built yet
+      w: 144,                 // optional; width in px (default 144)
+      // fixed layout instead: x, y, w, h; a fixed node ignores region for placement
+    },
+  ],
+  flows: [
+    {
+      id: 'A',                // one character keeps vertical badges readable; used in CSS selectors
+      name: 'Sign in',        // legend chip and step card title
+      dash: '8 5',            // optional; SVG dash array; empty = solid line with a moving pulse
+      steps: [
+        ['user', 'web', 'Opens the app'], // [from id, to id, what happens]; ids are nodes or regions
+      ],
+    },
+  ],
+  page: {                     // toHtml only; every field optional
+    title: '...',             // <title>
+    kicker: '...',            // small line above the heading
+    heading: '...',           // h1 (default: title)
+    lede: '...',              // paragraph under the heading
+    foot: '...',              // note under the step cards
+    svgTitle: '...',          // accessible name of the diagram
+    storageKey: 'app-anim',   // localStorage key for the animation switch
+    lang: 'en',
+  },
+  theme: {                    // optional; merged over defaultTheme
+    light: { accent: '#3b5b7a' },           // any of bg, surface, raised, ink, muted, line, region, node-line, accent, accent-soft, focus, badge-ink
+    dark: { accent: '#8fb3d6' },
+    flowsLight: ['#2f63a8'],  // flow colours by flow index, repeated when shorter than the flow list
+    flowsDark: ['#7fb0f0'],
+  },
+  labels: { allFlows: 'All flows' }, // optional; UI text overrides, see defaultLabels
+};
+```
+
+Fixed and auto layout mix: fixed regions and nodes stay where they are, auto regions are placed to their right.
+A node in auto layout must name a region without fixed coordinates.
+
+## Test
+
+`npm test` (`node --test`).

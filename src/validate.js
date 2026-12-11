@@ -1,0 +1,60 @@
+const ID = /^[A-Za-z0-9_-]+$/;
+const DASH = /^(\d+(\.\d+)?)( \d+(\.\d+)?)*$/;
+
+const hasBox = (o) => ['x', 'y'].every((k) => Number.isFinite(o[k]));
+
+function checkIds(model, errors) {
+  const seen = new Set();
+  for (const item of [...model.regions, ...model.nodes]) {
+    if (typeof item.id !== 'string' || !ID.test(item.id)) errors.push(`bad id: ${String(item.id)}`);
+    else if (seen.has(item.id)) errors.push(`duplicate id: ${item.id}`);
+    seen.add(item.id);
+  }
+  return seen;
+}
+
+function checkPlacement(model, errors) {
+  const regionIds = new Set(model.regions.map((r) => r.id));
+  for (const r of model.regions) if (typeof r.label !== 'string') errors.push(`region ${r.id}: label is required`);
+  for (const r of model.regions) if (Number.isFinite(r.x) && !(Number.isFinite(r.w) && Number.isFinite(r.h) && hasBox(r))) errors.push(`region ${r.id}: a fixed region needs x, y, w and h`);
+  for (const n of model.nodes) {
+    if (typeof n.t !== 'string' || n.t === '') errors.push(`node ${n.id}: t (title) is required`);
+    if (n.count !== undefined && !(Number.isInteger(n.count) && n.count > 1)) errors.push(`node ${n.id}: count must be an integer above 1`);
+    if (hasBox(n)) { if (!Number.isFinite(n.w) || !Number.isFinite(n.h)) errors.push(`node ${n.id}: a fixed node needs w and h`); continue; }
+    if (!regionIds.has(n.region)) errors.push(`node ${n.id}: needs x/y or a known region`);
+    else if (Number.isFinite(model.regions.find((r) => r.id === n.region).x)) errors.push(`node ${n.id}: auto node in fixed region ${n.region}`);
+  }
+}
+
+function checkFlows(model, ids, errors) {
+  const flowIds = new Set();
+  for (const f of model.flows) {
+    if (typeof f.id !== 'string' || !ID.test(f.id)) { errors.push(`bad flow id: ${String(f.id)}`); continue; }
+    if (flowIds.has(f.id)) errors.push(`duplicate flow id: ${f.id}`);
+    flowIds.add(f.id);
+    if (f.dash && !DASH.test(f.dash)) errors.push(`flow ${f.id}: dash must be numbers separated by spaces`);
+    if (!Array.isArray(f.steps) || f.steps.length === 0) errors.push(`flow ${f.id}: needs at least one step`);
+    (f.steps ?? []).forEach(([a, b], i) => {
+      if (!ids.has(a) || !ids.has(b)) errors.push(`flow ${f.id}${i + 1}: unknown endpoint ${ids.has(a) ? b : a}`);
+      else if (a === b) errors.push(`flow ${f.id}${i + 1}: from and to are the same`);
+    });
+  }
+}
+
+/** Returns every problem in a diagram model; an empty array means the model is valid. */
+export function validateModel(model) {
+  const errors = [];
+  if (!model || !Array.isArray(model.regions) || !Array.isArray(model.nodes) || !Array.isArray(model.flows)) return ['model needs regions, nodes and flows arrays'];
+  const ids = checkIds(model, errors);
+  checkPlacement(model, errors);
+  checkFlows(model, ids, errors);
+  const seed = model.routing?.seed;
+  if (seed !== undefined && !(Number.isInteger(seed) && seed > 0 && seed < 2147483647)) errors.push('routing.seed must be a positive integer');
+  return errors;
+}
+
+/** Throws one error listing every problem when the model is invalid. */
+export function assertValid(model) {
+  const errors = validateModel(model);
+  if (errors.length) throw new Error(`Invalid diagram model:\n- ${errors.join('\n- ')}`);
+}
