@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/arch-diagram",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Animated master architecture diagram from a plain model: regions, nodes and numbered flows, grid-routed orthogonal arrows, flow isolation, motion switch, light/dark. Self-contained HTML or SVG, Node and browser, no build step.",
   "keywords": [
     "architecture",
