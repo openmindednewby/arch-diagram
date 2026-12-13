@@ -49,12 +49,12 @@ describe('mount refit', () => {
 });
 
 describe('mount narrow frame', () => {
-  it('with a 700 px frame where the diagram would fit at 0.87, starts at 0.7 scale so the frame pans', () => {
+  it('with a 700 px frame where the diagram would fit at 0.87, starts at the readable scale 1 so the frame pans', () => {
     const svg = render(linked()).svg, W = widthOf(svg);
 
     const d = fakeDiagram(svg, mount, { frameWidth: 700 });
 
-    assert.equal(Number(d.map.attrs.width), Math.round(W * 0.7));
+    assert.equal(Number(d.map.attrs.width), Math.round(W * 1));
   });
 });
 

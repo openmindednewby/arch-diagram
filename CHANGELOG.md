@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Phones (viewport below 720 px) start at scale 1, not 0.7, so diagram text keeps its full size (measured 8-9 px at 0.7 on a 360 phone); the frame pans.
+- `fitScale(frameWidth, diagramWidth, viewportWidth)`: Fit never goes below scale 1 on a phone (Fit shrank text to 3-4 px at 360); zoom out still gives the overview. Desktop Fit is unchanged.
+
 ## 0.3.2
 
 - `mount` picks the 0.7 pan start from the viewport width (`window.innerWidth` below 720 px, i.e. phones), not the frame width: a 621 px frame on a 1280 desktop now fits instead of opening cut off. `startScale(frameWidth, diagramWidth, viewportWidth)`; without the third argument it keys on the frame width as in 0.3.1.

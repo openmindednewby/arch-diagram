@@ -18,14 +18,14 @@ describe('mount start scale by viewport', () => {
     assert.ok(Number(d.map.attrs.width) <= 619);
   });
 
-  it('with a 340 px frame on a 360 px phone viewport, starts at 0.7 scale so the frame pans', () => {
+  it('with a 340 px frame on a 360 px phone viewport, starts at the readable scale 1 so the frame pans', () => {
     const d = fakeDiagram(svg, mount, { frameWidth: 340, viewportWidth: 360 });
 
-    assert.equal(Number(d.map.attrs.width), Math.round(W * 0.7));
+    assert.equal(Number(d.map.attrs.width), Math.round(W * 1));
   });
 
   it('with no viewport width given, keys on the frame width as before', () => {
-    assert.equal(startScale(700, W), 0.7);
+    assert.equal(startScale(700, W), 1);
     assert.equal(startScale(700, W, 1280), Math.min(1.25, 698 / W));
   });
 });

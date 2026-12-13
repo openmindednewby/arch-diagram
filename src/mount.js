@@ -5,10 +5,16 @@ export function hitRect(box, scale, min) {
   return { x: box.x - (w - box.w) / 2, y: box.y - (h - box.h) / 2, w: w, h: h };
 }
 
-/** Returns the start scale: 0.7 on a phone (viewport below 720 px) so the frame pans, else the fit scale for the frame capped at 1.25. */
+/** Returns the start scale: 1 on a phone (viewport below 720 px) so text stays readable and the frame pans, else the fit scale capped at 1.25. */
 export function startScale(frameWidth, diagramWidth, viewportWidth) {
   var vw = viewportWidth === undefined ? frameWidth : viewportWidth;
-  return vw < 720 ? 0.7 : Math.min(1.25, (frameWidth - 2) / diagramWidth);
+  return vw < 720 ? 1 : Math.min(1.25, (frameWidth - 2) / diagramWidth);
+}
+
+/** Returns the Fit scale: the frame fit capped at 1.25, never below the readable scale 1 on a phone (viewport below 720 px). */
+export function fitScale(frameWidth, diagramWidth, viewportWidth) {
+  var vw = viewportWidth === undefined ? frameWidth : viewportWidth, fitted = Math.min(1.25, (frameWidth - 2) / diagramWidth);
+  return vw < 720 ? Math.max(1, fitted) : fitted;
 }
 
 /** Wires zoom, drag-pan, link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
@@ -27,7 +33,7 @@ export function mount(root, options) {
       el.setAttribute('x', r.x); el.setAttribute('y', r.y); el.setAttribute('width', r.w); el.setAttribute('height', r.h);
     });
   }
-  function fit() { return Math.min(1.25, (frame.clientWidth - 2) / W); }
+  function fit() { return fitScale(frame.clientWidth, W, win.innerWidth); }
   function zoom(z) { scale = z === 'fit' ? fit() : Math.max(0.25, Math.min(2.5, scale * (z === 'in' ? 1.25 : 0.8))); apply(); return scale; }
   function refit() { lastWidth = frame.clientWidth; scale = startScale(lastWidth, W, win.innerWidth); apply(); return scale; }
   if (tools) tools.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () { zoom(b.getAttribute('data-zoom')); }); });
