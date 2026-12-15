@@ -11,7 +11,7 @@ export { diagramRulesCss } from './page-css.js';
 export { defaultTheme, resolveTheme, themeCss } from './theme.js';
 export { defaultLabels } from './labels.js';
 export { version } from './version.js';
-export { themeFromTokens } from './theme.js';
+export { themeFromTokens, safeCssValue } from './theme.js';
 export { stackModel, isAutoLayout } from './stack.js';
 export { textOverflows } from './fit.js';
 export { toSvg } from './svg-file.js';
