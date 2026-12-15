@@ -1,0 +1,20 @@
+{
+  "layout": "layers",
+  "regions": [
+    { "id": "start", "label": "Customer" },
+    { "id": "shop", "label": "Shop" },
+    { "id": "back", "label": "Back office" }
+  ],
+  "nodes": [
+    { "id": "cart", "region": "start", "shape": "actor", "t": "Cart" },
+    { "id": "pay", "region": "shop", "t": "Payment" },
+    { "id": "order", "region": "shop", "t": "Order" },
+    { "id": "stock", "region": "back", "t": "Stock" },
+    { "id": "ship", "region": "back", "t": "Shipping" }
+  ],
+  "flows": [
+    { "id": "A", "name": "Checkout", "steps": [["cart", "pay", "Pays"], ["pay", "order", "Confirms"], ["order", "stock", "Reserves"]] },
+    { "id": "B", "name": "Dispatch", "dash": "8 5", "steps": [["order", "ship", "Books a courier"]] }
+  ],
+  "page": { "title": "Example flow" }
+}
