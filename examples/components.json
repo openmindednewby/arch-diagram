@@ -1,0 +1,20 @@
+{
+  "layout": "layers",
+  "regions": [
+    { "id": "ui", "label": "Screens" },
+    { "id": "logic", "label": "Hooks and services" },
+    { "id": "data", "label": "Data" }
+  ],
+  "nodes": [
+    { "id": "list", "region": "ui", "t": "List screen" },
+    { "id": "detail", "region": "ui", "t": "Detail screen" },
+    { "id": "query", "region": "logic", "t": "Query hooks", "s": ["cache, retries"] },
+    { "id": "client", "region": "logic", "t": "API client", "s": ["generated"] },
+    { "id": "api", "region": "data", "t": "REST API" }
+  ],
+  "flows": [
+    { "id": "A", "name": "Load list", "steps": [["list", "query", "Asks for rows"], ["query", "client", "Fetches"], ["client", "api", "GET /items"]] },
+    { "id": "B", "name": "Open record", "dash": "8 5", "steps": [["detail", "query", "Asks for one row"]] }
+  ],
+  "page": { "title": "Example components" }
+}

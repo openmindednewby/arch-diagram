@@ -55,6 +55,8 @@ export function validateModel(model) {
   const ids = checkIds(model, errors);
   checkPlacement(model, errors);
   checkFlows(model, ids, errors);
+  if (model.layout !== undefined && model.layout !== 'layers') errors.push('layout must be "layers" when set');
+  if (model.phone !== undefined && typeof model.phone !== 'boolean') errors.push('phone must be true or false');
   const seed = model.routing?.seed;
   if (seed !== undefined && !(Number.isInteger(seed) && seed > 0 && seed < 2147483647)) errors.push('routing.seed must be a positive integer');
   return errors;

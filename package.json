@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/arch-diagram",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Animated master architecture diagram from a plain model: regions, nodes and numbered flows, grid-routed orthogonal arrows, flow isolation, motion switch, light/dark. Self-contained HTML or SVG, Node and browser, no build step.",
   "keywords": [
     "architecture",
@@ -28,6 +28,8 @@
   },
   "files": [
     "src",
+    "bin",
+    "examples",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -41,5 +43,20 @@
     "prepublishOnly": "npm test",
     "version": "node scripts/write-version.mjs && git add src/version.js"
   },
-  "browser": "./src/index.js"
+  "browser": "./src/index.js",
+  "bin": {
+    "arch-diagram": "./bin/arch-diagram.js"
+  },
+  "peerDependencies": {
+    "@dloizides/design-tokens": ">=1.35.0",
+    "yaml": ">=2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@dloizides/design-tokens": {
+      "optional": true
+    },
+    "yaml": {
+      "optional": true
+    }
+  }
 }

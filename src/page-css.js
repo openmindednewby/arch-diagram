@@ -72,10 +72,10 @@ ${hitRect.toString()}
 ${startScale.toString()}
 ${fitScale.toString()}
 ${mount.toString()}
-  var map = document.getElementById('${p}map');
+  var map = document.getElementById('${p}map'), maps = [map, document.getElementById('${p}phmap')].filter(Boolean);
   var picks = document.querySelectorAll('[data-pick]'), cards = document.querySelectorAll('[data-card]');
   function show(id) {
-    if (id === 'all') map.removeAttribute('data-only'); else map.setAttribute('data-only', id);
+    maps.forEach(function (m) { if (id === 'all') m.removeAttribute('data-only'); else m.setAttribute('data-only', id); });
     picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === id)); });
     cards.forEach(function (c) { c.hidden = id !== 'all' && c.getAttribute('data-card') !== id; });
   }
@@ -88,11 +88,12 @@ ${mount.toString()}
   var sw = document.getElementById('${p}anim');
   function store(v) { try { localStorage.setItem('${key}', v); } catch (e) {} }
   function stored() { try { return localStorage.getItem('${key}'); } catch (e) { return null; } }
-  function setAnim(on) { sw.setAttribute('aria-checked', String(on)); map.classList.toggle('anim', on); }
+  function setAnim(on) { sw.setAttribute('aria-checked', String(on)); maps.forEach(function (m) { m.classList.toggle('anim', on); }); }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saved = stored();
   setAnim(saved ? saved === 'on' : !reduce);
   sw.addEventListener('click', function () { var on = sw.getAttribute('aria-checked') !== 'true'; setAnim(on); store(on ? 'on' : 'off'); });
   mount(document, { idPrefix: '${p}' });
+  if (maps.length > 1) mount(document, { idPrefix: '${p}ph' });
 })();`;
 }

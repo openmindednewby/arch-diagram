@@ -4,6 +4,8 @@ import { pageCss, cardsCss, pageScript } from './page-css.js';
 import { defaultLabels } from './labels.js';
 import { generator } from './version.js';
 import { toolsHtml } from './tools.js';
+import { isAutoLayout, stackModel } from './stack.js';
+import { diagramRulesCss } from './page-css.js';
 
 const optional = (cls, text) => (text ? `<p class="${cls}">${esc(text)}</p>\n` : '');
 
@@ -14,6 +16,9 @@ export function toHtml(model, options = {}) {
   const p = idPrefixOf(options);
   const out = render(model, options);
   const theme = resolveTheme(model.theme);
+  const phone = model.phone !== false && isAutoLayout(model) ? render(stackModel(model), { ...options, idPrefix: `${p}ph` }) : null;
+  const phoneCss = phone ? `${diagramRulesCss(`${p}ph`)}\n${phone.css}\n#${p}phframe{overflow:auto}\n@media (max-width:719px){#${p}frame,#${p}tools{display:none}}\n@media (min-width:720px){#${p}phframe{display:none}}\n` : '';
+  const phoneFrame = phone ? `<div class="frame" id="${p}phframe">\n${phone.svg}\n</div>\n` : '';
   const html = `<!doctype html>
 <html lang="${esc(page.lang ?? 'en')}">
 <head>
@@ -27,7 +32,7 @@ ${themeCss(theme, model.flows.map((f) => f.id))}
 ${pageCss(p)}
 ${out.css}
 ${cardsCss}
-</style>
+${phoneCss}</style>
 </head>
 <body>
 <div class="wrap">
@@ -39,7 +44,7 @@ ${toolsHtml(labels, p, `<button type="button" class="switch" role="switch" aria-
 <div class="frame" id="${p}frame">
 ${out.svg}
 </div>
-<div class="cards">
+${phoneFrame}<div class="cards">
 ${out.cards}
 </div>
 ${optional('foot', page.foot)}</div>

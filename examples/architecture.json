@@ -1,0 +1,19 @@
+{
+  "regions": [
+    { "id": "people", "label": "People", "column": 0 },
+    { "id": "app", "label": "Our cluster", "column": 1, "cols": 2 },
+    { "id": "ext", "label": "Hosted providers", "column": 2 }
+  ],
+  "nodes": [
+    { "id": "user", "region": "people", "shape": "actor", "t": "Customer", "s": ["browser or PWA"] },
+    { "id": "web", "region": "app", "t": "Web app", "s": ["static bundle"] },
+    { "id": "api", "region": "app", "t": "API", "s": ["stateless"], "count": 2 },
+    { "id": "db", "region": "app", "t": "Postgres", "s": ["primary"] },
+    { "id": "mail", "region": "ext", "shape": "actor", "t": "Email", "s": ["provider"] }
+  ],
+  "flows": [
+    { "id": "A", "name": "Sign in", "steps": [["user", "web", "Opens the app"], ["web", "api", "Posts credentials"], ["api", "db", "Reads the account"]] },
+    { "id": "B", "name": "Receipt", "dash": "8 5", "steps": [["api", "mail", "Sends the receipt"], ["mail", "user", "Delivers it"]] }
+  ],
+  "page": { "title": "Example architecture", "lede": "Copy this file, rename the boxes, run arch-diagram build." }
+}

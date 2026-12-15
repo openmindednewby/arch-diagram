@@ -47,7 +47,10 @@ function placeRegions(auto, startX) {
 
 /** Returns a copy of the model with every region and node given x, y, w and h, plus the canvas size. */
 export function layoutModel(model) {
-  const regions = model.regions.map((r) => ({ ...r, fixedW: Number.isFinite(r.w) }));
+  const layers = model.layout === 'layers';
+  const memberCount = (r) => Math.max(1, model.nodes.filter((n) => n.region === r.id).length);
+  const asLayer = (r, i) => (layers ? { column: 0, order: r.order ?? i, cols: r.cols ?? memberCount(r) } : {});
+  const regions = model.regions.map((r, i) => ({ ...r, ...asLayer(r, i), fixedW: Number.isFinite(r.w) }));
   const nodes = model.nodes.map((n) => ({ ...n, s: n.s ?? [] }));
   const auto = regions.filter((r) => !Number.isFinite(r.x));
   for (const r of auto) fillRegion(r, byOrder(nodes.filter((n) => n.region === r.id && !Number.isFinite(n.x))));

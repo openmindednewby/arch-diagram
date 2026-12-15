@@ -1,3 +1,5 @@
+import { mountModel } from './mount-model.js';
+
 /** Returns a box grown around its centre so it measures at least min screen px on each side at the given scale. */
 export function hitRect(box, scale, min) {
   var need = Math.ceil((min / scale) * 1000) / 1000;
@@ -17,8 +19,9 @@ export function fitScale(frameWidth, diagramWidth, viewportWidth) {
   return vw < 720 ? Math.max(1, fitted) : fitted;
 }
 
-/** Wires zoom, drag-pan, link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
-export function mount(root, options) {
+/** Wires zoom, drag-pan (or, given a model, draws it first via mountModel), link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
+export function mount(root, options, extra) {
+  if (options && Array.isArray(options.regions)) return mountModel(root, options, Object.assign({ mountFn: mount }, extra));
   var o = options || {}, p = o.idPrefix || '', min = o.minHit || 44;
   var doc = root.ownerDocument || root, win = doc.defaultView;
   var map = root.querySelector('#' + p + 'map'), frame = root.querySelector('#' + p + 'frame'), tools = root.querySelector('#' + p + 'tools');

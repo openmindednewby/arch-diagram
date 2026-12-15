@@ -36,3 +36,21 @@ export function themeCss(theme, flowIds, scope = ':root') {
     `${root ? ':root[data-theme="dark"]' : `[data-theme="dark"] ${scope}`}{${dark}}`,
   ].join('\n');
 }
+
+const TOKEN_KEYS = {
+  bg: 'background', surface: 'surface', raised: 'surfaceElevated', ink: 'text', muted: 'textSecondary', line: 'divider',
+  region: 'surfaceMuted', 'node-line': 'border', 'accent-soft': 'surfaceMuted', focus: 'focusRing', 'badge-ink': 'onBrandFill',
+};
+
+const modeFrom = (mode = {}, primary) => {
+  const picked = Object.entries(TOKEN_KEYS).filter(([, k]) => mode[k] !== undefined).map(([key, k]) => [key, mode[k]]);
+  const accent = mode.brandFill ?? primary;
+  return Object.fromEntries(accent === undefined ? picked : [...picked, ['accent', accent]]);
+};
+
+/** Maps a design-tokens preset (light, dark, primary, typography) onto a partial diagram theme; missing tokens keep the default. */
+export function themeFromTokens(tokens) {
+  const font = tokens.typography?.fontFamily;
+  const theme = { light: modeFrom(tokens.light, tokens.primary), dark: modeFrom(tokens.dark, tokens.primary) };
+  return font ? { ...theme, sans: font } : theme;
+}
