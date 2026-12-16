@@ -1,4 +1,5 @@
 import { fitScale, hitRect, mount, startScale } from './mount.js';
+import { groupKeysOf } from './theme.js';
 
 /** Returns the diagram rules only (nodes, regions, arrows, badges, animation), scoped to the prefixed svg id. */
 export const diagramRulesCss = (p = '') => `#${p}map{display:block}
@@ -22,6 +23,14 @@ export const diagramRulesCss = (p = '') => `#${p}map{display:block}
 #${p}map .node[data-href]{cursor:pointer;outline:none}
 #${p}map .node[data-href]:focus-visible>rect:first-child{stroke:var(--focus);stroke-width:3}
 @keyframes ${p}run{to{stroke-dashoffset:var(--L)}}`;
+
+const GROUP_RULES = {
+  'region-line': (p) => `\n#${p}map .region rect{stroke:var(--region-line,var(--line))}\n#${p}map .region.later rect{stroke:var(--region-line,var(--node-line))}`,
+  'region-ink': (p) => `\n#${p}map .region text{fill:var(--region-ink,var(--muted))}`,
+};
+
+/** Returns the group border and text rules a resolved theme asks for, or an empty string. */
+export const groupCss = (theme, p = '') => groupKeysOf(theme).map((key) => GROUP_RULES[key](p)).join('');
 
 /** Returns the zoom group, pan hint and frame rules for a tools selector and a frame selector. */
 export const toolsCss = (t, f) => `${t}{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}

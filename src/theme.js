@@ -13,13 +13,19 @@ export const defaultTheme = {
   sans: '"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif',
 };
 
-/** Merges a partial theme over the default, keeping the default key order. */
+const GROUP_KEYS = ['region-line', 'region-ink'];
+
+/** Returns the optional group keys that either mode sets. */
+export const groupKeysOf = (theme) => GROUP_KEYS.filter((key) => key in theme.light || key in theme.dark);
+
+/** Merges a partial theme over the default, keeping the default key order; a group key set in one mode only is reset in the other. */
 export function resolveTheme(partial = {}) {
+  const reset = Object.fromEntries(groupKeysOf({ light: { ...partial.light }, dark: { ...partial.dark } }).map((key) => [key, 'initial']));
   return {
     ...defaultTheme,
     ...partial,
-    light: { ...defaultTheme.light, ...partial.light },
-    dark: { ...defaultTheme.dark, ...partial.dark },
+    light: { ...defaultTheme.light, ...reset, ...partial.light },
+    dark: { ...defaultTheme.dark, ...reset, ...partial.dark },
   };
 }
 

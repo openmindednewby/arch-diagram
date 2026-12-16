@@ -96,6 +96,7 @@ const model = {
   },
   theme: {                    // optional; merged over defaultTheme
     light: { accent: '#3b5b7a' },           // any of bg, surface, raised, ink, muted, line, region, node-line, accent, accent-soft, focus, badge-ink
+                                            // group boxes: region (fill), region-line (border, default line), region-ink (label, default muted)
     dark: { accent: '#8fb3d6' },
     flowsLight: ['#2f63a8'],  // flow colours by flow index, repeated when shorter than the flow list
     flowsDark: ['#7fb0f0'],

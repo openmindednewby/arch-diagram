@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Theme keys `region-line` (group border) and `region-ink` (group label), per `light` / `dark`, beside the existing `region` (group fill). Unset, groups keep `line` and `muted` and the output is the same as 0.4.2; set in one mode only, the other mode keeps its default.
+
 ## 0.4.2
 
 - `mount` hides the diagram's flow chips (`[data-arch-legend="<idPrefix>"][data-pick]`) while its host element is hidden, e.g. a view switch showing another view, and restores them when the host shows again. The standalone page (host = document) is unchanged.

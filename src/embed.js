@@ -1,6 +1,6 @@
 import { idPrefixOf, diagramCss, flowIsolationOf, render } from './render.js';
 import { resolveTheme, themeCss } from './theme.js';
-import { diagramRulesCss, toolsCss } from './page-css.js';
+import { diagramRulesCss, groupCss, toolsCss } from './page-css.js';
 import { defaultLabels } from './labels.js';
 import { toolsHtml } from './tools.js';
 
@@ -8,7 +8,8 @@ import { toolsHtml } from './tools.js';
 export function embedCss(model, options = {}) {
   const p = idPrefixOf(options);
   const ids = model.flows.map((f) => f.id);
-  return [themeCss(resolveTheme(model.theme), ids, `#${p}map`), diagramRulesCss(p), diagramCss(model.flows, model.nodes, p, flowIsolationOf(options))].join('\n');
+  const theme = resolveTheme(model.theme);
+  return [themeCss(theme, ids, `#${p}map`), diagramRulesCss(p) + groupCss(theme, p), diagramCss(model.flows, model.nodes, p, flowIsolationOf(options))].join('\n');
 }
 
 /** Returns the embeddable tools row (pan hint, zoom buttons) plus framed svg, its scoped CSS, legend and cards; call mount to wire it. */
