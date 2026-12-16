@@ -19,7 +19,7 @@ export function fitScale(frameWidth, diagramWidth, viewportWidth) {
   return vw < 720 ? Math.max(1, fitted) : fitted;
 }
 
-/** Wires zoom, drag-pan (or, given a model, draws it first via mountModel), link-node activation, 44 px hit areas and refit on frame resize for one rendered diagram. */
+/** Wires zoom, drag-pan (or, given a model, draws it first via mountModel), link-node activation, 44 px hit areas, refit on resize and hides its flow chips while the host is hidden. */
 export function mount(root, options, extra) {
   if (options && Array.isArray(options.regions)) return mountModel(root, options, Object.assign({ mountFn: mount }, extra));
   var o = options || {}, p = o.idPrefix || '', min = o.minHit || 44;
@@ -55,7 +55,12 @@ export function mount(root, options, extra) {
   }
   function onMove(e) { if (!drag) return; frame.scrollLeft = drag.l - (e.clientX - drag.x); frame.scrollTop = drag.t - (e.clientY - drag.y); }
   function onUp() { drag = null; frame.classList.remove('dragging'); }
-  function onResize() { if (frame.clientWidth !== lastWidth) refit(); }
+  function syncChips() {
+    var shown = root === doc || !root.getClientRects || root.getClientRects().length > 0;
+    var chips = doc.querySelectorAll ? doc.querySelectorAll('[data-arch-legend="' + p + '"][data-pick]') : [];
+    Array.prototype.forEach.call(chips, function (c) { if (shown) c.style.removeProperty('display'); else c.style.setProperty('display', 'none', 'important'); });
+  }
+  function onResize() { syncChips(); if (frame.clientWidth !== lastWidth) refit(); }
   map.addEventListener('click', activate); map.addEventListener('keydown', onKey);
   frame.addEventListener('pointerdown', onDown); win.addEventListener('pointermove', onMove); win.addEventListener('pointerup', onUp);
   var observer = win.ResizeObserver ? new win.ResizeObserver(onResize) : null;

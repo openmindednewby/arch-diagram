@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- `mount` hides the diagram's flow chips (`[data-arch-legend="<idPrefix>"][data-pick]`) while its host element is hidden, e.g. a view switch showing another view, and restores them when the host shows again. The standalone page (host = document) is unchanged.
+
 ## 0.3.3
 
 - Phones (viewport below 720 px) start at scale 1, not 0.7, so diagram text keeps its full size (measured 8-9 px at 0.7 on a 360 phone); the frame pans.
