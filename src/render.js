@@ -68,8 +68,8 @@ export function diagramCss(flows, nodes, p, mode = 'dim') {
 
 export { routeOrder };
 
-/** Renders a model to SVG plus legend, step cards and the diagram CSS; pure, no I/O. */
-export function render(model, options = {}) {
+/** Renders a model and also returns the corner points of every arrow. */
+export function renderRouted(model, options = {}) {
   assertValid(model);
   const p = idPrefixOf(options);
   const m = layoutModel(model);
@@ -95,7 +95,7 @@ export function render(model, options = {}) {
     badges.map(badgeSvg).join('\n'),
     '</svg>',
   ].join('\n');
-  return {
+  const out = {
     svg,
     legend: legendHtml(m.flows, labels, colour, p),
     cards: cardsHtml(m.flows, name, colour, p),
@@ -104,4 +104,8 @@ export function render(model, options = {}) {
     height: m.height,
     stats: { arrows: routed.length, failures, badgeConflicts, crossings },
   };
+  return { out, routes: routed.map((r) => ({ flow: r.flow.id, idx: r.idx, pts: r.pts })) };
 }
+
+/** Renders a model to SVG plus legend, step cards and the diagram CSS; pure, no I/O. */
+export const render = (model, options = {}) => renderRouted(model, options).out;

@@ -51,6 +51,12 @@ export function themeCss(theme, flowIds, scope = ':root') {
   ].join('\n');
 }
 
+/** Returns the light custom properties for one scope, strong enough to win over a dark page. */
+export function lightCss(theme, flowIds, scope) {
+  const selectors = [':root', ':root:not([data-theme="light"])', ':root[data-theme="dark"]', '[data-theme="dark"]'].map((s) => `${s} ${scope}`);
+  return `${selectors.join(',')}{${tokens(theme.light)}${flowVars(flowIds, theme.flowsLight, 'flowsLight')}}`;
+}
+
 const TOKEN_KEYS = {
   bg: 'background', surface: 'surface', raised: 'surfaceElevated', ink: 'text', muted: 'textSecondary', line: 'divider',
   region: 'surfaceMuted', 'node-line': 'border', 'accent-soft': 'surfaceMuted', focus: 'focusRing', 'badge-ink': 'onBrandFill',

@@ -1,0 +1,145 @@
+{
+ "subject": "plan stories (npm run story)",
+ "checks": {
+  "contrast": "pass",
+  "cvd": "pass",
+  "textFit": "pass",
+  "tapSize": "pass",
+  "formAlignment": "n/a -- no form fields",
+  "smallSize": "n/a -- no logo or icon"
+ },
+ "frames": [
+  {
+   "story": "plan-one-server",
+   "viewport": "360x640",
+   "mode": "light",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.54,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-one-server",
+   "viewport": "360x640",
+   "mode": "dark",
+   "minTextContrast": 6.27,
+   "minLineContrast": 7.78,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-one-server",
+   "viewport": "360x640",
+   "mode": "print",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.66,
+   "spill": 0,
+   "minTap": 17,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-one-server",
+   "viewport": "1280x800",
+   "mode": "light",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.54,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-one-server",
+   "viewport": "1280x800",
+   "mode": "dark",
+   "minTextContrast": 6.27,
+   "minLineContrast": 7.78,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-one-server",
+   "viewport": "1280x800",
+   "mode": "print",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.66,
+   "spill": 0,
+   "minTap": 17,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "360x640",
+   "mode": "light",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.54,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "360x640",
+   "mode": "dark",
+   "minTextContrast": 6.27,
+   "minLineContrast": 6.73,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "360x640",
+   "mode": "print",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.66,
+   "spill": 0,
+   "minTap": 17,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "1280x800",
+   "mode": "light",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.54,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "1280x800",
+   "mode": "dark",
+   "minTextContrast": 6.27,
+   "minLineContrast": 6.73,
+   "spill": 0,
+   "minTap": 44,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  },
+  {
+   "story": "plan-two-regions",
+   "viewport": "1280x800",
+   "mode": "print",
+   "minTextContrast": 5.08,
+   "minLineContrast": 4.66,
+   "spill": 0,
+   "minTap": 17,
+   "sideScroll": 0,
+   "unlabelledFlows": 0
+  }
+ ]
+}

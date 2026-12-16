@@ -116,3 +116,62 @@ A node in auto layout must name a region without fixed coordinates.
 
 - `badge`: integer 0-999, drawn as a number badge like a step badge, title moved right of it.
 - `href`: makes the node a link: `tabindex="0"`, `role="link"`, `aria-label` (`ariaLabel`, else badge + title), visible focus ring, a hit area of at least 44 x 44 screen px; the svg takes `role="group"` so the links stay in the accessibility tree.
+
+## Plans: ordered layout with detail switches (0.6.0)
+
+Use a plan to show a whole system in the order things happen. You give the parts; the package does the
+layout, the switches, the phone order, the motion and the print rules.
+
+```js
+import { mountPlan } from '@dloizides/arch-diagram';
+
+const view = mountPlan(document.getElementById('system'), {
+  title: 'Small shop',
+  details: [                                   // one switch each, in the order the lines appear
+    { id: 'place', label: 'Provider and place' },
+    { id: 'copies', label: 'Copies', count: true }, // count: this switch also shows the "x4" mark
+    { id: 'cost', label: 'Cost a month' },
+  ],
+  regions: [
+    { id: 'people', label: 'People' },
+    { id: 'north', label: 'Region north, inside the country', short: 'Region north' }, // short: used on a phone
+  ],
+  parts: [                                     // order = left to right, row = top to bottom
+    { id: 'users', region: 'people', row: 0, order: 0, t: 'Users', shape: 'actor' },
+    { id: 'app', region: 'north', row: 0, order: 1, t: 'App server', count: 4,
+      details: { place: 'Provider A, north', copies: '4 copies', cost: 'EUR 400.00 a month' } }, // text or a list of text
+  ],
+  flows: [{ id: 'A', name: 'User request', steps: [['users', 'app', 'Opens the site']] }], // the first flow is the main one
+  totals: [{ label: 'Hosting, all boxes', value: 'EUR 400.00 a month' }],
+  note: 'Running it is not in this total.',
+}, { idPrefix: 'shop-', onChange: (on) => console.log(on) });
+
+view.set({ cost: false });  // same as clicking the switch
+view.update(nextPlan);      // keeps the switches
+view.dispose();
+```
+
+| Export | Returns |
+| --- | --- |
+| `mountPlan(el, plan, { idPrefix, on, labels, storageKey, flowIsolation, onChange })` | Browser: draws the plan and wires it; `{ on, set, update, dispose }` |
+| `renderPlan(plan, { idPrefix, on, labels, flowIsolation })` | `{ html, css, svg: { wide, phone }, stats: { wide, phone } }`; pure. Without `mountPlan` the buttons stay hidden |
+| `drawPlan(plan, { view, on, idPrefix })` | one drawing: `{ svg, legend, width, height, stats }`; `view` is `'wide'` or `'phone'` |
+| `planModel(plan, { view, on })` | the placed model, as `render` takes it |
+| `validatePlan(plan)` | array of error strings, empty when the plan can be drawn |
+| `planPage(plan, options)`, `writePlanHtml(plan, path, options)` (`/node` only) | one self-contained page with live switches, A4 landscape in print |
+
+`on` is `{ [detail id]: boolean }`; a switch you do not name is on.
+
+Placing parts:
+
+- Two parts cannot share a row and an order. Empty rows and orders close up.
+- A region is one frame round its parts. `validatePlan` names two regions whose frames would overlap.
+- On a phone, the row of the first flow runs down the left. Parts in rows above it sit on the right, beside the
+  part they connect to. Rows below follow in pairs. When regions would overlap, every part goes in one column.
+- `stats.backward` lists steps of the first flow that do not run forward (right, or down on a phone).
+
+The phone drawing shows when the host element is too narrow for readable text, not when the window is. The total
+figures are printed as you give them; the package does not add them up. A host page that prints a plan on portrait
+paper gets small text: give that page `@page { size: A4 landscape }`.
+
+`npm run story` writes the two example plans to `story/` as pages.

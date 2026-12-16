@@ -4,7 +4,7 @@ const LABEL_CHAR = 6.9;
 const NODE_INSET = 16;
 const LABEL_INSET = 24;
 
-const widest = (n) => Math.max(n.t.length * TITLE_CHAR, ...(n.s ?? []).map((line) => line.length * SUB_CHAR));
+const widest = (n) => Math.max(...(n.titleLines ?? [n.t]).map((line) => line.length * TITLE_CHAR), ...(n.s ?? []).map((line) => line.length * SUB_CHAR));
 
 /** Returns the ids of laid-out regions and nodes whose label, title or subtitle is wider than its box. */
 export function textOverflows(m) {

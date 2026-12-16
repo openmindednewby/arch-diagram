@@ -16,3 +16,6 @@ export { stackModel, isAutoLayout } from './stack.js';
 export { textOverflows } from './fit.js';
 export { toSvg } from './svg-file.js';
 export { mountModel } from './mount-model.js';
+export { renderPlan, drawPlan, planModel } from './plan.js';
+export { validatePlan } from './plan-validate.js';
+export { mountPlan } from './plan-mount.js';

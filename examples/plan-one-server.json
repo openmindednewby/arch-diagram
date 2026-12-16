@@ -1,0 +1,16 @@
+{
+  "title": "One server: every part, its place, copies, size, cost and people",
+  "details": [{ "id": "place", "label": "Provider and place" }, { "id": "copies", "label": "Copies", "count": true }, { "id": "size", "label": "Size and settings" }, { "id": "cost", "label": "Cost a month" }, { "id": "people", "label": "People supported" }],
+  "regions": [{ "id": "people", "label": "People" }, { "id": "server", "label": "One server" }, { "id": "away", "label": "Another place" }],
+  "parts": [
+    { "id": "users", "region": "people", "row": 0, "order": 0, "t": "Users", "shape": "actor", "details": { "people": "80 online today" } },
+    { "id": "web", "region": "server", "row": 0, "order": 1, "t": "Web server", "details": { "place": "Provider A, north", "copies": "1 copy", "size": ["2 CPUs, 4 GB", "TLS 1.3, port 443"], "cost": "EUR 8.00 a month", "people": "Up to 300 people" } },
+    { "id": "db", "region": "server", "row": 0, "order": 2, "t": "Database", "details": { "place": "Provider A, north", "copies": "1 copy, no standby", "size": "5 GB of data", "cost": "Included in web server", "people": "Up to 300 people" } },
+    { "id": "backup", "region": "away", "row": 0, "order": 3, "t": "Backups", "details": { "place": "Provider B, south", "copies": "Daily, kept 14 days", "size": "20 GB, encrypted", "cost": "EUR 1.00 a month" } }
+  ],
+  "flows": [
+    { "id": "A", "name": "User request", "steps": [["users", "web", "Opens the site over HTTPS"], ["web", "db", "Reads and writes the data"]] },
+    { "id": "B", "name": "Backup", "dash": "6 3", "steps": [["db", "backup", "Encrypted daily copy"]] }
+  ],
+  "totals": [{ "label": "Hosting, all boxes", "value": "EUR 9.00 a month" }, { "label": "The whole plan supports", "value": "300 people online" }, { "label": "Runs out first", "value": "The web server" }]
+}

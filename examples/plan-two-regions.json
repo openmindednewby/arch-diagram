@@ -1,0 +1,32 @@
+{
+  "title": "Two regions: every part, its place, copies, size, cost and people",
+  "details": [{ "id": "place", "label": "Provider and place" }, { "id": "copies", "label": "Copies", "count": true }, { "id": "size", "label": "Size and settings" }, { "id": "cost", "label": "Cost a month" }, { "id": "people", "label": "People supported" }],
+  "regions": [{ "id": "people", "label": "People" }, { "id": "edge", "label": "Public edge" }, { "id": "north", "label": "Region north" }, { "id": "south", "label": "Region south" }, { "id": "hosted", "label": "Hosted services" }, { "id": "ops", "label": "Build and ops" }],
+  "parts": [
+    { "id": "users", "region": "people", "row": 1, "order": 0, "t": "Users", "shape": "actor", "details": { "people": ["1,500 online today", "9,000 registered"] } },
+    { "id": "dns", "region": "edge", "row": 1, "order": 1, "t": "DNS and TLS", "details": { "place": "Provider A, worldwide", "copies": "Managed", "size": ["TLS 1.3", "Port 443"], "cost": "Paid by load balancer" } },
+    { "id": "lb", "region": "edge", "row": 1, "order": 2, "t": "Load balancer", "details": { "place": "Provider A, worldwide", "copies": "Managed pair", "size": "Health checks on", "cost": "EUR 20.00 a month" } },
+    { "id": "app", "region": "north", "row": 1, "order": 3, "t": "App server", "count": 4, "details": { "place": "Provider A, north", "copies": "4 copies over 2 zones", "size": "8 CPUs, 32 GB each", "cost": "EUR 400.00 a month", "people": ["Up to 3,200 people", "1,600 if a zone fails"] } },
+    { "id": "db", "region": "north", "row": 1, "order": 4, "t": "Database", "details": { "place": "Provider A, north", "copies": "1, plus the replica", "size": ["8 CPUs, 32 GB", "60 GB of data"], "cost": "EUR 350.00 a month", "people": "Up to 2,400 people" } },
+    { "id": "signin", "region": "hosted", "row": 0, "order": 2, "t": "Sign-in", "details": { "place": "Provider B, hosted", "copies": "Managed", "size": "9,000 users a month", "cost": "EUR 25.00 a month" } },
+    { "id": "queue", "region": "hosted", "row": 0, "order": 3, "t": "Message queue", "details": { "place": "Provider B, hosted", "copies": "Managed", "size": "1 million messages", "cost": "EUR 15.00 a month" } },
+    { "id": "app2", "region": "south", "row": 2, "order": 3, "t": "App server, south", "count": 2, "details": { "place": "Provider A, south", "copies": "2 copies, ready", "size": "8 CPUs, 32 GB each", "cost": "EUR 200.00 a month", "people": "Up to 1,600 people" } },
+    { "id": "db2", "region": "south", "row": 2, "order": 4, "t": "Database replica", "details": { "place": "Provider A, south", "copies": "1, a live copy", "size": "8 CPUs, 32 GB", "cost": "EUR 175.00 a month", "people": "Up to 2,400 if active" } },
+    { "id": "files", "region": "south", "row": 2, "order": 5, "t": "Backups", "details": { "place": "Provider A, south", "copies": "Daily, kept 30 days", "size": "200 GB, encrypted", "cost": "EUR 5.00 a month" } },
+    { "id": "code", "region": "ops", "row": 3, "order": 0, "t": "Code hosting", "details": { "place": "Provider C, hosted", "copies": "Managed", "size": "5 seats", "cost": "EUR 20.00 a month" } },
+    { "id": "build", "region": "ops", "row": 3, "order": 1, "t": "Build server", "details": { "place": "Provider C, hosted", "copies": "1 copy", "size": "2 CPUs, 4 GB", "cost": "Included in code hosting" } },
+    { "id": "test", "region": "ops", "row": 3, "order": 2, "t": "Test server", "details": { "place": "Provider A, north", "copies": "1 copy", "size": "2 CPUs, 8 GB", "cost": "EUR 30.00 a month" } },
+    { "id": "watch", "region": "ops", "row": 3, "order": 3, "t": "Monitoring", "details": { "place": "Provider A, south", "copies": "1 copy", "size": "2 CPUs, 8 GB", "cost": "EUR 30.00 a month" } }
+  ],
+  "flows": [
+    { "id": "A", "name": "User request", "steps": [["users", "dns", "Opens the site over HTTPS"], ["dns", "lb", "Picks a healthy app server"], ["lb", "app", "Handles the request"], ["app", "db", "Reads and writes the data"]] },
+    { "id": "B", "name": "Sign-in", "steps": [["users", "signin", "Signs in with a second step"], ["signin", "app", "Returns a signed token"]] },
+    { "id": "C", "name": "Email", "dash": "4 4", "steps": [["app", "queue", "Queues the email"]] },
+    { "id": "D", "name": "Failover", "dash": "12 4", "steps": [["db", "db2", "Streams every change"], ["app2", "db2", "Reads and writes when north is down"]] },
+    { "id": "E", "name": "Backup", "dash": "6 3", "steps": [["db2", "files", "Encrypted daily copy"]] },
+    { "id": "F", "name": "Deploy", "dash": "10 4 2 4", "steps": [["code", "build", "A push starts a build"], ["build", "test", "Deploys to test first"]] },
+    { "id": "G", "name": "Alert", "dash": "3 3", "steps": [["app2", "watch", "Metrics and logs"]] }
+  ],
+  "totals": [{ "label": "Hosting, all boxes", "value": "EUR 1,270.00 a month" }, { "label": "The whole plan supports", "value": "2,400 people online" }, { "label": "Runs out first", "value": "The database" }],
+  "note": "Running it is not in this total."
+}

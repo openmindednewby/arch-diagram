@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- Plans: an ordered system diagram from parts, each with a `row` and an `order`. `renderPlan`, `mountPlan`, `drawPlan`, `planModel`, `validatePlan`, and `planPage` / `writePlanHtml` in `/node`.
+  - Wide, parts run left to right by `order`. On a phone the same order runs top to bottom, worked out by the package.
+  - One switch per kind of detail, plus Simple and Show all. Any mix works; text always wraps inside its box.
+  - Flow chips, a motion switch that starts off under reduced motion, a totals line and a note.
+  - Print: the wide drawing in light colours, standing still, with the lines the reader left on.
+- Examples `plan-one-server.json` and `plan-two-regions.json`; `npm run story` writes both as pages.
+- Output for existing models is the same as 0.5.0.
+
 ## 0.5.0
 
 - Theme keys `region-line` (group border) and `region-ink` (group label), per `light` / `dark`, beside the existing `region` (group fill). Unset, groups keep `line` and `muted` and the output is the same as 0.4.2; set in one mode only, the other mode keeps its default.
