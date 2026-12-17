@@ -34,9 +34,9 @@ function reroute(grid, byId, r) {
 function untangle(grid, byId, routed) {
   let pairs = findCrossings(routed);
   let best = { n: pairs.length, len: routed.reduce((s, r) => s + length(r.pts), 0), paths: routed.map((r) => r.path) };
-  for (let round = 0; round < ROUNDS && pairs.length; round++) {
+  for (let round = 0; round < ROUNDS && pairs.length && grid.budget.left > 0; round++) {
     const hit = new Set(pairs.flatMap(({ a, b }) => [b, a]));
-    for (const r of routed) if (hit.has(r) && findCrossings(routed).some(({ a, b }) => a === r || b === r)) reroute(grid, byId, r);
+    for (const r of routed) if (grid.budget.left > 0 && hit.has(r) && findCrossings(routed).some(({ a, b }) => a === r || b === r)) reroute(grid, byId, r);
     const before = pairs.length;
     pairs = findCrossings(routed);
     const len = routed.reduce((s, r) => s + length(r.pts), 0);
@@ -47,8 +47,8 @@ function untangle(grid, byId, routed) {
   return findCrossings(routed);
 }
 
-function attempt(m, byId, obstacles, order, prior, judge) {
-  const grid = makeGrid(m.width, m.height, obstacles, prior);
+function attempt(m, byId, obstacles, order, { prior, judge, budget }) {
+  const grid = makeGrid(m.width, m.height, obstacles, prior, budget);
   const routed = [], failures = [];
   for (const o of order) {
     const p = findPath(grid, byId.get(o.s[0]), byId.get(o.s[1]));
@@ -61,19 +61,23 @@ function attempt(m, byId, obstacles, order, prior, judge) {
   return { grid, routed, failures, pairs, placed, len: routed.reduce((s, r) => s + length(r.pts), 0) };
 }
 
+/** Tells whether the steps left cover one more try of the average size so far. */
+export const fitsAnother = (budget, start, tries) => budget.left === Infinity || budget.left * tries >= start - budget.left;
+
 const rank = (a) => [a.failures.length, a.placed.badgeConflicts, a.pairs.length, a.len];
 const better = (a, b) => { const x = rank(a), y = rank(b), k = x.findIndex((v, i) => v !== y[i]); return k >= 0 && x[k] < y[k]; };
 
-/** Routes every flow step around nodes and labels, then reroutes arrows until no two unrelated arrows cross. */
-export function routeAll(m, byId, regionLabels, judge) {
+/** Routes every flow step around nodes and labels, then reroutes arrows until no two unrelated arrows cross or the step budget is spent. */
+export function routeAll(m, byId, regionLabels, judge, budget = { left: Infinity }) {
   const obstacles = [...m.nodes.map((n) => ({ ...n, pad: 8 })), ...regionLabels.map((l) => ({ ...l, pad: 4 }))];
   const base = routeOrder(m.flows, byId, m.routing?.seed);
+  const start = budget.left;
   let order = base;
-  let best = attempt(m, byId, obstacles, order, undefined, judge);
-  for (let n = 0; n < ATTEMPTS && (best.pairs.length || best.placed.badgeConflicts); n++) {
+  let best = attempt(m, byId, obstacles, order, { judge, budget });
+  for (let n = 0; n < ATTEMPTS && fitsAnother(budget, start, n + 1) && (best.pairs.length || best.placed.badgeConflicts); n++) {
     const first = new Set([...best.pairs.flatMap(({ a, b }) => [a.o, b.o]), ...best.placed.conflicted.map((r) => r.o)]);
     order = n % 2 ? shuffled(base, n + 1) : [...order.filter((o) => first.has(o)), ...order.filter((o) => !first.has(o))];
-    const next = attempt(m, byId, obstacles, order, best.grid, judge);
+    const next = attempt(m, byId, obstacles, order, { prior: best.grid, judge, budget });
     if (better(next, best)) best = next;
   }
   return { routed: best.routed, placed: best.placed, failures: best.failures, crossings: crossingLabels(best.pairs) };

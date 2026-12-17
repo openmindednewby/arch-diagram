@@ -1,3 +1,5 @@
+import { Heap } from './heap.js';
+
 const G = 8;
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const TURN = 3;
@@ -7,33 +9,10 @@ const NEAR = 1;
 const PORT_USED = 40;
 const FOREIGN_PARALLEL = 5;
 const FOREIGN_CROSS = 400;
+const STUB_SLACK = 1;
 
-class Heap {
-  constructor() { this.k = []; this.v = []; }
-  push(k, v) {
-    const K = this.k, V = this.v; K.push(k); V.push(v);
-    let i = K.length - 1;
-    while (i > 0) { const p = (i - 1) >> 1; if (K[p] <= K[i]) break; [K[p], K[i]] = [K[i], K[p]]; [V[p], V[i]] = [V[i], V[p]]; i = p; }
-  }
-  pop() {
-    const K = this.k, V = this.v, top = [K[0], V[0]], lk = K.pop(), lv = V.pop();
-    if (K.length) {
-      K[0] = lk; V[0] = lv; let i = 0;
-      for (;;) {
-        const l = 2 * i + 1, r = l + 1; let m = i;
-        if (l < K.length && K[l] < K[m]) m = l;
-        if (r < K.length && K[r] < K[m]) m = r;
-        if (m === i) break; [K[m], K[i]] = [K[i], K[m]]; [V[m], V[i]] = [V[i], V[m]]; i = m;
-      }
-    }
-    return top;
-  }
-  get size() { return this.k.length; }
-  get min() { return this.k[0]; }
-}
-
-/** Builds the routing grid: blocked cells around obstacles, usage counters and edge ownership per cell. */
-export function makeGrid(W, H, obstacles, prior) {
+/** Builds the routing grid: blocked cells around obstacles, usage counters and edge ownership per cell; every search step is taken off budget.left. */
+export function makeGrid(W, H, obstacles, prior, budget = { left: Infinity }) {
   const cols = Math.floor(W / G) + 1, rows = Math.floor(H / G) + 1, n = cols * rows;
   const blocked = new Uint8Array(n);
   for (let i = 0; i < cols; i++) { blocked[i] = 1; blocked[(rows - 1) * cols + i] = 1; }
@@ -43,7 +22,7 @@ export function makeGrid(W, H, obstacles, prior) {
     const j0 = Math.max(0, Math.floor((o.y - o.pad) / G) + 1), j1 = Math.min(rows - 1, Math.ceil((o.y + o.h + o.pad) / G) - 1);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[j * cols + i] = 1;
   }
-  return { cols, rows, blocked, usedH: new Uint16Array(n), usedV: new Uint16Array(n), own: new Array(n), ports: new Map(), epoch: prior?.epoch ?? 0, g: prior?.g, prev: prior?.prev, seen: prior?.seen };
+  return { cols, rows, blocked, usedH: new Uint16Array(n), usedV: new Uint16Array(n), own: new Array(n), ports: new Map(), epoch: prior?.epoch ?? 0, g: prior?.g, prev: prior?.prev, seen: prior?.seen, goals: new Uint8Array(n), heap: new Heap(), budget };
 }
 
 function portsOf(r, grid) {
@@ -109,42 +88,90 @@ function trace(grid, best, starts) {
   for (;;) { cells.push(k >> 2); const p = grid.prev[k]; if (p < 0) return { cells: cells.reverse(), start: starts[-1 - p] }; k = p; }
 }
 
-function search(grid, from, to, strict) {
-  const { cols, blocked, usedH, usedV } = grid;
-  const starts = portsOf(from, grid), goalAt = new Map(portsOf(to, grid).map((g) => [g.cell, g]));
-  const tx = to.x + to.w / 2, ty = to.y + to.h / 2, a = from.id, b = to.id;
-  const h = (c) => (Math.max(0, Math.abs((c % cols) * G - tx) - to.w / 2 - 16) + Math.max(0, Math.abs(Math.floor(c / cols) * G - ty) - to.h / 2 - 16)) / G;
-  const { g: gs, prev, seen, epoch } = buffers(grid), heap = new Heap();
+function farFrom(count, middle, size) {
+  const out = new Float64Array(count);
+  for (let i = 0; i < count; i++) out[i] = Math.max(0, Math.abs(i * G - middle) - size / 2 - 16) / G;
+  return out;
+}
+
+function tripOf(grid, from, to, strict) {
+  const goalAt = new Map(portsOf(to, grid).map((g) => [g.cell, g]));
+  const farX = farFrom(grid.cols, to.x + to.w / 2, to.w), farY = farFrom(grid.rows, to.y + to.h / 2, to.h);
+  return { from, to, strict, a: from.id, b: to.id, starts: portsOf(from, grid), goalAt, farX, farY };
+}
+
+function pushStarts(grid, { starts, to, a, b, strict, farX, farY }) {
+  const { g: gs, prev, seen, epoch, heap, cols } = grid;
+  heap.clear();
   starts.forEach((s, si) => {
     const key = s.cell * 4 + s.d, g = portCost(grid, s) + away(s, to) + stubCost(grid, s, a, b, strict);
-    if (g !== Infinity && (seen[key] !== epoch || g < gs[key])) { seen[key] = epoch; gs[key] = g; prev[key] = -1 - si; heap.push(g + h(s.cell), key); }
+    if (g === Infinity || (seen[key] === epoch && g >= gs[key])) return;
+    seen[key] = epoch; gs[key] = g; prev[key] = -1 - si;
+    heap.push(g + farX[s.cell % cols] + farY[Math.floor(s.cell / cols)], key);
   });
+}
+
+const endCost = (grid, trip, goal) => portCost(grid, goal) + away(goal, trip.from) + stubCost(grid, goal, trip.a, trip.b, trip.strict);
+
+function lowestEndCost(grid, trip) {
+  let low = Infinity;
+  for (const goal of trip.goalAt.values()) low = Math.min(low, endCost(grid, trip, goal));
+  return low;
+}
+
+function arrival(grid, trip, key) {
+  const goal = trip.goalAt.get(key >> 2);
+  const turn = (goal.d + 2) % 4 === (key & 3) ? 0 : TURN;
+  return { key, goal, total: grid.g[key] + turn + endCost(grid, trip, goal) };
+}
+
+function expand(grid, trip, key) {
+  const { g: gs, prev, seen, epoch, heap, cols, blocked, goals, usedH, usedV } = grid, { farX, farY, a, b, strict } = trip;
+  const cell = key >> 2, dir = key & 3, g = gs[key], ci = cell % cols, cj = (cell - ci) / cols;
+  for (let nd = 0; nd < 4; nd++) {
+    if (nd === (dir + 2) % 4) continue;
+    const horiz = (nd & 1) === 0, ni = horiz ? ci + 1 - nd : ci, nj = horiz ? cj : cj + 2 - nd, nc = nj * cols + ni;
+    if (blocked[nc] && !goals[nc]) continue;
+    let step = 1 + (nd !== dir ? TURN : 0);
+    if (usedH[nc] + usedV[nc]) step += usage(grid, nc, horiz, a, b, strict);
+    if (step === Infinity) continue;
+    step += (horiz ? usedH[nc + cols] + usedH[nc - cols] : usedV[nc + 1] + usedV[nc - 1]) * NEAR;
+    const nk = nc * 4 + nd, ng = g + step;
+    if (seen[nk] === epoch && ng >= gs[nk]) continue;
+    seen[nk] = epoch; gs[nk] = ng; prev[nk] = key;
+    heap.push(ng + farX[ni] + farY[nj], nk);
+  }
+}
+
+function walk(grid, trip) {
+  const { heap, goals, cols, g: gs } = grid, { farX, farY } = trip;
+  const low = lowestEndCost(grid, trip), ahead = Math.max(0, low - STUB_SLACK);
   let best = null;
+  if (low === Infinity) return best;
   while (heap.size) {
-    const [f, key] = heap.pop(), g = gs[key], cell = key >> 2, dir = key & 3;
-    if (f - h(cell) > g + 1e-9) continue;
-    const goal = goalAt.get(cell);
-    if (goal) {
-      const total = g + ((goal.d + 2) % 4 === dir ? 0 : TURN) + portCost(grid, goal) + away(goal, from) + stubCost(grid, goal, a, b, strict);
-      if (total === Infinity) continue;
-      if (!best || total < best.total) best = { total, key, goal };
-      if (heap.size && heap.min > best.total) break;
+    const f = heap.min, key = heap.top, cell = key >> 2, ci = cell % cols;
+    heap.drop();
+    grid.budget.left--;
+    if (f - farX[ci] - farY[(cell - ci) / cols] > gs[key] + 1e-9) continue;
+    if (goals[cell]) {
+      const end = arrival(grid, trip, key);
+      if (end.total === Infinity) continue;
+      if (!best || end.total < best.total) best = end;
+      if (heap.size && heap.min + ahead > best.total) break;
       continue;
     }
-    if (best && f > best.total) break;
-    const ci = cell % cols, cj = (cell - ci) / cols;
-    for (let nd = 0; nd < 4; nd++) {
-      if (nd === (dir + 2) % 4) continue;
-      const ni = ci + DIRS[nd][0], nj = cj + DIRS[nd][1], nc = nj * cols + ni;
-      if (blocked[nc] && !goalAt.has(nc)) continue;
-      const horiz = (nd & 1) === 0;
-      let step = 1 + (nd !== dir ? TURN : 0) + usage(grid, nc, horiz, a, b, strict);
-      if (step === Infinity) continue;
-      if (horiz) step += (usedH[nc + cols] + usedH[nc - cols]) * NEAR; else step += (usedV[nc + 1] + usedV[nc - 1]) * NEAR;
-      const nk = nc * 4 + nd, ng = g + step;
-      if (seen[nk] !== epoch || ng < gs[nk]) { seen[nk] = epoch; gs[nk] = ng; prev[nk] = key; heap.push(ng + h(nc), nk); }
-    }
+    if (best && f + ahead > best.total) break;
+    expand(grid, trip, key);
   }
+  return best;
+}
+
+function search(grid, from, to, strict) {
+  const trip = tripOf(grid, from, to, strict), { starts, goalAt, a, b } = trip, { cols, goals } = buffers(grid);
+  for (const c of goalAt.keys()) goals[c] = 1;
+  pushStarts(grid, trip);
+  const best = walk(grid, trip);
+  for (const c of goalAt.keys()) goals[c] = 0;
   if (!best) return null;
   const { cells, start } = trace(grid, best, starts);
   const pts = [[start.px, start.py], ...cells.map((c) => [(c % cols) * G, Math.floor(c / cols) * G]), [best.goal.px, best.goal.py]];

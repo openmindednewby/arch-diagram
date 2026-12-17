@@ -77,7 +77,7 @@ export function renderRouted(model, options = {}) {
   const byId = new Map([...m.nodes, ...m.regions].map((n) => [n.id, n]));
   const name = (id) => byId.get(id).t ?? byId.get(id).label;
   const regionLabels = m.regions.map(labelRect);
-  const { routed, placed, failures, crossings } = routeAll(m, byId, regionLabels, (list) => placeBadges(list, m.nodes, regionLabels));
+  const { routed, placed, failures, crossings } = routeAll(m, byId, regionLabels, (list) => placeBadges(list, m.nodes, regionLabels), options.budget);
   const { badges, badgeConflicts } = placed;
   const nodeFlows = new Map(m.nodes.map((n) => [n.id, new Set()]));
   for (const f of m.flows) for (const [a, b] of f.steps) { nodeFlows.get(a)?.add(f.id); nodeFlows.get(b)?.add(f.id); }

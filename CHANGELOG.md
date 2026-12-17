@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Plans draw much faster. A plan of 18 parts in two regions with 10 flows took 7 s to over 10 s per switch mix; a switch now redraws it in under 0.2 s.
+- Plan drawings have a limit on search steps: once it is spent, no further routing order, retry or reroute starts, so a large plan can no longer hang the page. Every arrow is still drawn.
+- Output for existing models is the same as 0.6.0. A large plan that reaches the limit may take other routes than in 0.6.0.
+
 ## 0.6.0
 
 - Plans: an ordered system diagram from parts, each with a `row` and an `order`. `renderPlan`, `mountPlan`, `drawPlan`, `planModel`, `validatePlan`, and `planPage` / `writePlanHtml` in `/node`.

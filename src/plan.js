@@ -11,6 +11,7 @@ import { assertPlan, switchesOf } from './plan-validate.js';
 export const VIEWS = ['wide', 'phone'];
 
 const VIEW_PREFIX = { wide: 'w-', phone: 'n-' };
+const STEP_LIMIT = { wide: 60000, phone: 100000 };
 const ISOLATION = 'hide';
 const TICK = '<svg class="ck" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3"/><path d="M4 8.5l3 3 5-6.5"/></svg>';
 const planLabels = { details: 'Show in the boxes', simple: 'Simple', showAll: 'Show all' };
@@ -30,7 +31,7 @@ function backwardSteps(model, axis) {
 /** Draws one view of a plan and returns its svg, legend, size and stats. */
 export function drawPlan(plan, options = {}) {
   const { view = 'wide', on, flowIsolation = ISOLATION } = options, model = planModel(plan, { view, on });
-  const out = renderBest(model, { idPrefix: `${idPrefixOf(options)}${VIEW_PREFIX[view]}`, flowIsolation, labels: labelsOf(plan, options) });
+  const out = renderBest(model, { idPrefix: `${idPrefixOf(options)}${VIEW_PREFIX[view]}`, flowIsolation, labels: labelsOf(plan, options) }, STEP_LIMIT[view]);
   return { svg: out.svg, legend: out.legend, width: out.width, height: out.height, stats: { ...out.stats, backward: backwardSteps(model, view === 'wide' ? 'x' : 'y') } };
 }
 

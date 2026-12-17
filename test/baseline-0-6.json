@@ -1,0 +1,14 @@
+{
+  "oneServer wide all": "635dcfabcfef62cdbc808a652046a2e35ac99d536cc7e839f59d8211fd142607",
+  "oneServer wide simple": "b6d8ade4a9fcb7d06c16192367287e23ec52141064805774d91e7f7c74413822",
+  "oneServer phone all": "8977e1651161689959134cc61575cdc4351e5a7483a65ee1e960b7756bd881a0",
+  "oneServer phone simple": "4536698e4d50daa9d75faf7e875f2f4f6b9d1fcbfde2d723f7da30c0a4b98d2b",
+  "twoRegions wide all": "3e743aa3aa7658a038e6c06f3592a3427bd378c44e4ba84285edf8f6d3ba2259",
+  "twoRegions wide simple": "4e627870782d3596fecdc859c105aca82dfc174ae933b56a230de872d4f857d0",
+  "twoRegions phone all": "e4185e71d3e9defdae13c225a5e70bbbce04796dee6a93aaf8cc27b2ed1d8732",
+  "twoRegions phone simple": "02590cc667542e178a27c7d91b932d69d7cf5a7b63c7250518c38f106bf75e0a",
+  "fullPlan wide all": "4931f7704d480a6078a9fe5e2e2452a59e2f3edf29a2fa279286da683899a435",
+  "fullPlan wide simple": "93d302da3dc3d5a92f1b0015c15dfb5c5a710267cce9c7b53d57a18c44f0ac03",
+  "fullPlan phone all": "4661a95fd07d66c0df651dc6af55eaa93b2b7730c8646e0ecbf823af3bb07e07",
+  "fullPlan phone simple": "3d26176746027041c5c9eb2f9fa7f08b15c10b0435ae09a9f4ffd802fb506b10"
+}
