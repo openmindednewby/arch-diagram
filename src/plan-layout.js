@@ -48,38 +48,35 @@ function textOf(part, details, on, box) {
 
 const heightOf = (n) => Math.max(MIN_H, snap(TEXT_TOP + LINE * (n.s.length + n.titleLines.length - 1)));
 
-function fitLabel(label, width) {
-  const max = Math.floor((width - LABEL_INSET) / LABEL_CHAR);
-  return label.length <= max ? label : `${label.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
-}
-
-function frame(region, nodes) {
+function frame(region, nodes, head) {
   const own = nodes.filter((n) => n.region === region.id);
-  const x = Math.min(...own.map((n) => n.x)) - PAD, y = Math.min(...own.map((n) => n.y)) - HEAD;
+  const x = Math.min(...own.map((n) => n.x)) - PAD, y = Math.min(...own.map((n) => n.y)) - head;
   const w = Math.max(...own.map((n) => n.x + n.w)) + PAD - x, h = Math.max(...own.map((n) => n.y + n.h)) + PAD - y;
-  return { id: region.id, label: fitLabel(region.label, w), x, y, w, h };
+  return { id: region.id, label: region.label, labelLines: wrapText(region.label, w - LABEL_INSET, LABEL_CHAR), x, y, w, h };
 }
 
-function rowTops(rows, inRow, heights) {
-  let y = EDGE + HEAD;
+function rowTops(rows, inRow, heights, head) {
+  let y = EDGE + head;
   return rows.map((r, i) => {
     const top = y, below = i + 1 < rows.length ? inRow(rows[i + 1]) : [];
     const joined = inRow(r).every((n) => below.some((m) => m.region === n.region));
-    y += heights[i] + ROW_GAP + (joined ? 0 : HEAD);
+    y += heights[i] + ROW_GAP + (joined ? 0 : head);
     return top;
   });
 }
 
-function place(nodes, regions, cells, box) {
+function place(nodes, regions, cells, box, head = HEAD) {
   const cols = uniqueSorted(nodes.map((n) => cells.get(n.id).col)), rows = uniqueSorted(nodes.map((n) => cells.get(n.id).row));
   const inRow = (r) => nodes.filter((n) => cells.get(n.id).row === r);
   const heights = rows.map((r) => Math.max(...inRow(r).map(heightOf)));
-  const tops = rowTops(rows, inRow, heights);
+  const tops = rowTops(rows, inRow, heights, head);
   const placed = nodes.map((n) => {
     const { col, row } = cells.get(n.id), i = rows.indexOf(row);
     return { ...n, x: EDGE + PAD + cols.indexOf(col) * (box + GAP), y: tops[i], w: box, h: heights[i] };
   });
-  const framed = regions.filter((r) => placed.some((n) => n.region === r.id)).map((r) => frame(r, placed));
+  const framed = regions.filter((r) => placed.some((n) => n.region === r.id)).map((r) => frame(r, placed, head));
+  const extra = Math.max(...framed.map((r) => r.labelLines.length)) - 1;
+  if (head === HEAD && extra > 0) return place(nodes, regions, cells, box, HEAD + snap(LINE * extra));
   return { nodes: placed, regions: framed, width: Math.max(...framed.map((r) => r.x + r.w)) + EDGE, height: Math.max(...framed.map((r) => r.y + r.h)) + EDGE };
 }
 

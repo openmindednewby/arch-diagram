@@ -8,7 +8,7 @@ const widest = (n) => Math.max(...(n.titleLines ?? [n.t]).map((line) => line.len
 
 /** Returns the ids of laid-out regions and nodes whose label, title or subtitle is wider than its box. */
 export function textOverflows(m) {
-  const regions = m.regions.filter((r) => r.label.length * LABEL_CHAR + LABEL_INSET > r.w).map((r) => r.id);
+  const regions = m.regions.filter((r) => Math.max(...(r.labelLines ?? [r.label]).map((line) => line.length)) * LABEL_CHAR + LABEL_INSET > r.w).map((r) => r.id);
   const nodes = m.nodes.filter((n) => widest(n) > n.w - NODE_INSET).map((n) => n.id);
   return [...regions, ...nodes];
 }

@@ -96,14 +96,14 @@ describe('planModel', () => {
     assert.deepEqual(labels, ['One server', 'Server']);
   });
 
-  it('with a region name wider than its box, cuts it to fit', () => {
+  it('with a region name wider than its box, wraps it whole to fit', () => {
     const plan = oneServer();
     plan.regions[0].label = 'People who use the service every day';
 
     const models = VIEWS.map((view) => modelOf(plan, view));
 
     models.forEach((m) => assert.deepEqual(textOverflows(m), []));
-    assert.match(models[0].regions[0].label, /^People who .*…$/);
+    models.forEach((m) => assert.equal(m.regions[0].labelLines.join(' '), 'People who use the service every day'));
   });
 
   it('with a long title, wraps it inside the phone box', () => {

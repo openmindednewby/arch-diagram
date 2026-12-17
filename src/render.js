@@ -14,7 +14,9 @@ const PREFIX = /^([A-Za-z][A-Za-z0-9_-]*)?$/;
 
 export { esc };
 
-const labelRect = (r) => ({ x: r.x + 8, y: r.y + 6, w: r.label.length * 6.9 + 8, h: 18 });
+const linesOf = (r) => r.labelLines ?? [r.label];
+const labelRect = (r) => ({ x: r.x + 8, y: r.y + 6, w: Math.max(...linesOf(r).map((line) => line.length)) * 6.9 + 8, h: 18 + 15 * (linesOf(r).length - 1) });
+const labelText = (r, x) => (linesOf(r).length > 1 ? linesOf(r).map((line, i) => `<tspan x="${x}"${i ? ' dy="15"' : ''}>${esc(line)}</tspan>`).join('') : esc(r.label));
 const dashLen = (d) => (d ? d.split(' ').map(Number).reduce((a, b) => a + b, 0) : 24);
 
 /** Returns the id prefix from the options; throws when it cannot start an HTML id and CSS selector. */
@@ -81,7 +83,7 @@ export function renderRouted(model, options = {}) {
   const { badges, badgeConflicts } = placed;
   const nodeFlows = new Map(m.nodes.map((n) => [n.id, new Set()]));
   for (const f of m.flows) for (const [a, b] of f.steps) { nodeFlows.get(a)?.add(f.id); nodeFlows.get(b)?.add(f.id); }
-  const regionSvg = m.regions.map((r) => { const l = labelRect(r); return `<g class="region${r.later ? ' later' : ''}" data-region="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10"/><text x="${l.x + 4}" y="${l.y + 13}">${esc(r.label)}</text></g>`; }).join('\n');
+  const regionSvg = m.regions.map((r) => { const l = labelRect(r); return `<g class="region${r.later ? ' later' : ''}" data-region="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10"/><text x="${l.x + 4}" y="${l.y + 13}">${labelText(r, l.x + 4)}</text></g>`; }).join('\n');
   const markers = m.flows.map((f) => `<marker id="${p}m${f.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--f${f.id})"/></marker>`).join('');
   const title = model.page?.svgTitle ?? labels.svgTitle;
   const colour = swatchColours(m.flows, resolveTheme(model.theme));
