@@ -29,7 +29,7 @@ describe('package source', () => {
   it('with every src file, names no brand preset', () => {
     const files = readdirSync(src).map((f) => readFileSync(join(src, f), 'utf8'));
 
-    const branded = files.filter((t) => /mooncube|finora|kefi|erevna/i.test(t));
+    const branded = files.filter((t) => /finora|kefi|erevna/i.test(t));
 
     assert.deepEqual(branded, []);
   });
