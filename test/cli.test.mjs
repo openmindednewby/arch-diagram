@@ -15,11 +15,11 @@ const memoryIo = (files) => {
 
 describe('parseArgs', () => {
   it('with build, a model, --out and --theme, returns each field', () => {
-    const argv = ['build', 'm.json', '--out', 'page.html', '--theme', 'mooncube'];
+    const argv = ['build', 'm.json', '--out', 'page.html', '--theme', 'brand'];
 
     const args = parseArgs(argv);
 
-    assert.deepEqual(args, { command: 'build', model: 'm.json', out: 'page.html', theme: 'mooncube' });
+    assert.deepEqual(args, { command: 'build', model: 'm.json', out: 'page.html', theme: 'brand' });
   });
 
   it('with no --out, defaults the page next to the model', () => {
