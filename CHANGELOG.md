@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- The count and the number badge of an `inner` part are checked like those of a node.
+
 ## 0.7.1
 
 - A model given to `render` with `inner` parts is checked: the holder must be a node of the model and the place must be numbers. Before, markup in these values reached the drawing. Plans were not affected.

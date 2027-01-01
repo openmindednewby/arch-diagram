@@ -76,6 +76,8 @@ describe('a part inside another part', () => {
 
   for (const [name, change, problem] of [
     ['a holder name that is markup', { inside: 'loop"><script>' }, /part timer: inside must name a node/],
+    ['a count that is markup', { count: '2<script>' }, /node timer: count must be an integer above 1/],
+    ['a badge that is markup', { badge: '2<script>' }, /node timer: badge must be an integer from 0 to 999/],
     ['a place that is markup', { x: '1"><script>' }, /part timer: needs x, y, w and h as numbers/],
   ]) {
     it(`with ${name} in a model given to render, is refused`, () => {
