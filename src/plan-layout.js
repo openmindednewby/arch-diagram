@@ -1,3 +1,4 @@
+import { extraWidth, holderHeight, outerParts, placeInner } from './plan-inside.js';
 import { phoneCells, stackCells, uniqueSorted, wideCells } from './plan-cells.js';
 
 const CHAR = 6.2;
@@ -46,7 +47,8 @@ function textOf(part, details, on, box) {
   return { s: lines.map((l) => l.text), detailKeys: lines.map((l) => l.id), titleLines: wrapText(part.t, box - INSET - (count.count ? COUNT_W : 0), TITLE_CHAR), ...count };
 }
 
-const heightOf = (n) => Math.max(MIN_H, snap(TEXT_TOP + LINE * (n.s.length + n.titleLines.length - 1)));
+const ownHeight = (n) => Math.max(MIN_H, snap(TEXT_TOP + LINE * (n.s.length + n.titleLines.length - 1)));
+const heightOf = (n) => (n.holds ? holderHeight(ownHeight(n), n.holds.map(ownHeight)) : ownHeight(n));
 
 function frame(region, nodes, head) {
   const own = nodes.filter((n) => n.region === region.id);
@@ -68,16 +70,19 @@ function rowTops(rows, inRow, heights, head) {
 function place(nodes, regions, cells, box, head = HEAD) {
   const cols = uniqueSorted(nodes.map((n) => cells.get(n.id).col)), rows = uniqueSorted(nodes.map((n) => cells.get(n.id).row));
   const inRow = (r) => nodes.filter((n) => cells.get(n.id).row === r);
-  const heights = rows.map((r) => Math.max(...inRow(r).map(heightOf)));
+  const heights = rows.map((r) => Math.max(...inRow(r).map(heightOf))), plain = rows.map((r) => Math.max(0, ...inRow(r).filter((n) => !n.holds).map(heightOf)));
+  const widths = cols.map((c) => Math.max(...nodes.filter((n) => cells.get(n.id).col === c).map((n) => box + (n.extra ?? 0))));
+  const leftOf = (i) => EDGE + PAD + widths.slice(0, i).reduce((sum, w) => sum + w + GAP, 0);
   const tops = rowTops(rows, inRow, heights, head);
   const placed = nodes.map((n) => {
-    const { col, row } = cells.get(n.id), i = rows.indexOf(row);
-    return { ...n, x: EDGE + PAD + cols.indexOf(col) * (box + GAP), y: tops[i], w: box, h: heights[i] };
+    const { col, row } = cells.get(n.id), i = rows.indexOf(row), c = cols.indexOf(col);
+    return { ...n, x: leftOf(c), y: tops[i], w: widths[c], h: n.holds ? Math.max(heightOf(n), plain[i]) : plain[i], ...(n.holds ? { own: ownHeight(n) } : {}) };
   });
   const framed = regions.filter((r) => placed.some((n) => n.region === r.id)).map((r) => frame(r, placed, head));
   const extra = Math.max(...framed.map((r) => r.labelLines.length)) - 1;
   if (head === HEAD && extra > 0) return place(nodes, regions, cells, box, HEAD + snap(LINE * extra));
-  return { nodes: placed, regions: framed, width: Math.max(...framed.map((r) => r.x + r.w)) + EDGE, height: Math.max(...framed.map((r) => r.y + r.h)) + EDGE };
+  const inner = placed.filter((n) => n.holds).flatMap((n) => placeInner(n, n.innerWidth, n.holds.map(ownHeight)));
+  return { nodes: placed, ...(inner.length ? { inner } : {}), regions: framed, width: Math.max(...framed.map((r) => r.x + r.w)) + EDGE, height: Math.max(...framed.map((r) => r.y + r.h)) + EDGE };
 }
 
 /** Returns the pairs of region frames that cover each other, as "a and b". */
@@ -88,10 +93,16 @@ export function regionOverlaps(regions) {
 
 /** Places a plan's parts for one view, holding only the switched-on lines. */
 export function layoutPlan(plan, on, view) {
-  const nodesFor = (box) => plan.parts.map((p) => ({ id: p.id, region: p.region, t: p.t, kind: p.kind, shape: p.shape, ...textOf(p, plan.details ?? [], on, box) }));
+  const own = outerParts(plan.parts), isWide = view === 'wide';
+  const nodeOf = (p, box) => ({ id: p.id, region: p.region, t: p.t, kind: p.kind, shape: p.shape, ...textOf(p, plan.details ?? [], on, box) });
+  const nodesFor = (box) => own.map((p) => {
+    const extra = extraWidth(p, plan.parts, plan.flows), innerWidth = isWide ? box : box - extra;
+    return extra ? { ...nodeOf(p, box), extra: isWide ? extra : 0, innerWidth, holds: plan.parts.filter((q) => q.inside === p.id).map((q) => ({ ...nodeOf(q, innerWidth), region: p.region, inside: p.id })) } : nodeOf(p, box);
+  });
   const regions = plan.regions.map((r) => (view === 'phone' && r.short ? { ...r, label: r.short } : r));
   const at = (cells, box) => place(nodesFor(box), regions, cells, box);
-  if (view === 'wide') return at(wideCells(plan.parts), WIDE_BOX);
-  const paired = at(phoneCells(plan.parts, plan.flows), PHONE_BOX);
-  return regionOverlaps(paired.regions).length ? at(stackCells(plan.parts, plan.flows), STACK_BOX) : paired;
+  if (isWide) return at(wideCells(own), WIDE_BOX);
+  if (own.length < plan.parts.length) return at(stackCells(own, plan.flows), STACK_BOX);
+  const paired = at(phoneCells(own, plan.flows), PHONE_BOX);
+  return regionOverlaps(paired.regions).length ? at(stackCells(own, plan.flows), STACK_BOX) : paired;
 }

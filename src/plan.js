@@ -5,6 +5,7 @@ import { defaultLabels } from './labels.js';
 import { esc } from './esc.js';
 import { layoutPlan } from './plan-layout.js';
 import { renderBest } from './plan-route.js';
+import { isInner, isInnerStep } from './plan-inside.js';
 import { planCss } from './plan-css.js';
 import { assertPlan, switchesOf } from './plan-validate.js';
 
@@ -24,8 +25,8 @@ export function planModel(plan, { view = 'wide', on } = {}) {
 }
 
 function backwardSteps(model, axis) {
-  const flow = model.flows[0], at = (id) => model.nodes.find((n) => n.id === id)?.[axis];
-  return (flow?.steps ?? []).flatMap(([a, b], i) => (at(b) <= at(a) ? [`${flow.id}${i + 1}`] : []));
+  const inner = new Map((model.inner ?? []).map((n) => [n.id, n])), flow = model.flows[0], at = (id) => model.nodes.find((n) => n.id === id)?.[axis];
+  return (flow?.steps ?? []).flatMap(([a, b], i) => (!isInnerStep([a, b], inner) && at(b) <= at(a) ? [`${flow.id}${i + 1}`] : []));
 }
 
 /** Draws one view of a plan and returns its svg, legend, size and stats. */
@@ -55,7 +56,8 @@ function totalsHtml(plan) {
 function cssOf(plan, p, isolation, widths) {
   const theme = resolveTheme(plan.theme), ids = plan.flows.map((f) => f.id), scope = `#${p}plan`;
   const perView = VIEWS.map((view) => `${p}${VIEW_PREFIX[view]}`).map((v) => `${diagramRulesCss(v)}${groupCss(theme, v)}\n${diagramCss(plan.flows, plan.parts, v, isolation)}`);
-  return [themeCss(theme, ids, scope), ...perView, planCss(scope, { ...widths, light: lightCss(theme, ids, scope) })].join('\n');
+  const inside = plan.parts.some(isInner) ? [`${scope} .node[data-inside]>rect{fill:var(--region)}`] : [];
+  return [themeCss(theme, ids, scope), ...perView, ...inside, planCss(scope, { ...widths, light: lightCss(theme, ids, scope) })].join('\n');
 }
 
 /** Renders a plan for a host page: switches, legend, both diagrams, totals and css scoped to the prefixed id. */

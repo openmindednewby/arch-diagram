@@ -1,4 +1,5 @@
 import { makeGrid, findPath, commit, release } from './router.js';
+import { isInnerStep } from './plan-inside.js';
 import { findCrossings, crossingLabels } from './crossings.js';
 
 const SEED_MOD = 2147483647;
@@ -11,7 +12,7 @@ const length = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.abs(p[0] - pts
 
 /** Returns the fixed routing order: shortest step first, then an optional seeded shuffle. */
 export function routeOrder(flows, byId, seed) {
-  const order = flows.flatMap((f) => f.steps.map((s, i) => ({ f, i, s })));
+  const order = flows.flatMap((f) => f.steps.map((s, i) => ({ f, i, s }))).filter((o) => !isInnerStep(o.s, byId));
   order.sort((a, b) => span(byId, a.s) - span(byId, b.s));
   return seed === undefined ? order : shuffled(order, seed);
 }

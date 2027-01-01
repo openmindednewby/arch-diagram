@@ -1,3 +1,4 @@
+import { innerPartErrors, innerStepErrors, isInner, outerParts } from './plan-inside.js';
 import { layoutPlan, regionOverlaps } from './plan-layout.js';
 import { validateModel } from './validate.js';
 
@@ -17,7 +18,8 @@ function detailErrors(part, kinds) {
 
 function partErrors(plan) {
   const kinds = new Set((plan.details ?? []).map((d) => d.id)), regions = new Set(plan.regions.map((r) => r.id)), cells = new Map(), errors = [];
-  for (const p of plan.parts) {
+  for (const p of plan.parts.filter(isInner)) errors.push(...(isText(p.t) ? [] : [`part ${p.id}: t (title) is required`]), ...detailErrors(p, kinds));
+  for (const p of outerParts(plan.parts)) {
     const cell = `${p.row} ${p.order}`;
     if (!Number.isInteger(p.row) || !Number.isInteger(p.order)) errors.push(`part ${p.id}: row and order must be whole numbers`);
     if (!isText(p.t)) errors.push(`part ${p.id}: t (title) is required`);
@@ -42,11 +44,11 @@ function textErrors(plan) {
 export function validatePlan(plan) {
   if (!plan || !['regions', 'parts', 'flows'].every((k) => Array.isArray(plan[k]))) return ['plan needs regions, parts and flows arrays'];
   if (!plan.parts.length) return ['plan needs at least one part'];
-  const errors = [...partErrors(plan), ...textErrors(plan)];
+  const errors = [...partErrors(plan), ...innerPartErrors(plan.parts), ...textErrors(plan)];
   if (errors.length) return errors;
   const placed = layoutPlan({ ...plan, flows: [] }, switchesOf(plan), 'wide');
   const overlaps = regionOverlaps(placed.regions).map((pair) => `regions ${pair} overlap: give the parts of one region rows and orders next to each other`);
-  return [...validateModel({ ...placed, flows: plan.flows }), ...overlaps];
+  return [...validateModel({ ...placed, flows: plan.flows }), ...innerStepErrors(plan), ...overlaps];
 }
 
 /** Throws one error listing every problem when the plan is invalid. */

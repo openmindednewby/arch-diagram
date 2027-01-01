@@ -3,6 +3,7 @@ import { routeAll, routeOrder } from './routing.js';
 import { layoutModel } from './layout.js';
 import { assertValid } from './validate.js';
 import { placeBadges } from './badges.js';
+import { innerArrows } from './plan-inside.js';
 import { defaultLabels } from './labels.js';
 import { version } from './version.js';
 import { esc } from './esc.js';
@@ -76,12 +77,13 @@ export function renderRouted(model, options = {}) {
   const p = idPrefixOf(options);
   const m = layoutModel(model);
   const labels = { ...defaultLabels, ...model.labels, ...options.labels };
-  const byId = new Map([...m.nodes, ...m.regions].map((n) => [n.id, n]));
+  const boxes = [...m.nodes, ...(m.inner ?? [])], within = m.inner ? innerArrows(m) : [];
+  const byId = new Map([...boxes, ...m.regions].map((n) => [n.id, n]));
   const name = (id) => byId.get(id).t ?? byId.get(id).label;
   const regionLabels = m.regions.map(labelRect);
   const { routed, placed, failures, crossings } = routeAll(m, byId, regionLabels, (list) => placeBadges(list, m.nodes, regionLabels), options.budget);
   const { badges, badgeConflicts } = placed;
-  const nodeFlows = new Map(m.nodes.map((n) => [n.id, new Set()]));
+  const nodeFlows = new Map(boxes.map((n) => [n.id, new Set()]));
   for (const f of m.flows) for (const [a, b] of f.steps) { nodeFlows.get(a)?.add(f.id); nodeFlows.get(b)?.add(f.id); }
   const regionSvg = m.regions.map((r) => { const l = labelRect(r); return `<g class="region${r.later ? ' later' : ''}" data-region="${r.id}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10"/><text x="${l.x + 4}" y="${l.y + 13}">${labelText(r, l.x + 4)}</text></g>`; }).join('\n');
   const markers = m.flows.map((f) => `<marker id="${p}m${f.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--f${f.id})"/></marker>`).join('');
@@ -92,9 +94,9 @@ export function renderRouted(model, options = {}) {
     `<title id="${p}map-title">${esc(title)}</title>`,
     `<defs>${markers}</defs>`,
     regionSvg,
-    m.nodes.map((n) => nodeSvg(n, nodeFlows.get(n.id))).join('\n'),
-    routed.map((r) => arrowSvg(r, name, labels, p)).join('\n'),
-    badges.map(badgeSvg).join('\n'),
+    boxes.map((n) => nodeSvg(n, nodeFlows.get(n.id))).join('\n'),
+    [...routed, ...within.map((w) => w.r)].map((r) => arrowSvg(r, name, labels, p)).join('\n'),
+    [...badges, ...within.map((w) => w.badge)].map(badgeSvg).join('\n'),
     '</svg>',
   ].join('\n');
   const out = {
@@ -104,7 +106,7 @@ export function renderRouted(model, options = {}) {
     css: diagramCss(m.flows, m.nodes, p, flowIsolationOf(options)),
     width: m.width,
     height: m.height,
-    stats: { arrows: routed.length, failures, badgeConflicts, crossings },
+    stats: { arrows: routed.length + within.length, failures, badgeConflicts, crossings },
   };
   return { out, routes: routed.map((r) => ({ flow: r.flow.id, idx: r.idx, pts: r.pts })) };
 }

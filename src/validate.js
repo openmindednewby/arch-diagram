@@ -5,7 +5,7 @@ const hasBox = (o) => ['x', 'y'].every((k) => Number.isFinite(o[k]));
 
 function checkIds(model, errors) {
   const seen = new Set();
-  for (const item of [...model.regions, ...model.nodes]) {
+  for (const item of [...model.regions, ...model.nodes, ...(model.inner ?? [])]) {
     if (typeof item.id !== 'string' || !ID.test(item.id)) errors.push(`bad id: ${String(item.id)}`);
     else if (seen.has(item.id)) errors.push(`duplicate id: ${item.id}`);
     seen.add(item.id);

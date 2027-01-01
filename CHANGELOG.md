@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Plans: a part can be drawn inside another one with `inside: '<part id>'`, for a timer, a loop or a private field of a class. The holder grows round its parts, and the arrows between them stay inside it. Such a part needs no `row`, `order` or `region`.
+- `validatePlan` refuses an arrow from anywhere but the holder to a part inside it, an unknown holder, and a holder that is itself inside another part.
+- On a phone, a plan with such parts is drawn in one column.
+- Drawn boxes carry `data-inside`. Output for plans and models without `inside` is the same as 0.6.2.
+
 ## 0.6.1
 
 - Plans draw much faster. A plan of 18 parts in two regions with 10 flows took 7 s to over 10 s per switch mix; a switch now redraws it in under 0.2 s.

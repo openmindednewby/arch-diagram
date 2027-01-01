@@ -168,6 +168,8 @@ Placing parts:
 - A region is one frame round its parts. `validatePlan` names two regions whose frames would overlap.
 - On a phone, the row of the first flow runs down the left. Parts in rows above it sit on the right, beside the
   part they connect to. Rows below follow in pairs. When regions would overlap, every part goes in one column.
+- `inside: 'app'` on a part draws it inside the box of the part `app`: for a timer, a loop or a private field that only
+  `app` can reach. It needs no `row`, `order` or `region`, and only `app` may have arrows to it. One level deep.
 - `stats.backward` lists steps of the first flow that do not run forward (right, or down on a phone).
 
 The phone drawing shows when the host element is too narrow for readable text, not when the window is. The total
