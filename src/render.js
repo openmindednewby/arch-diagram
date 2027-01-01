@@ -8,6 +8,7 @@ import { defaultLabels } from './labels.js';
 import { version } from './version.js';
 import { esc } from './esc.js';
 import { nodeSvg } from './node-svg.js';
+import { stepNumber } from './step-number.js';
 import { resolveTheme } from './theme.js';
 
 const PULSE = '3 21';
@@ -29,14 +30,14 @@ export function idPrefixOf(options = {}) {
 
 function arrowSvg(r, name, labels, p) {
   const d = pathD(r.pts), f = r.flow, L = dashLen(f.dash);
-  const label = `${f.id}${r.idx + 1} ${name(r.step[0])} ${labels.to} ${name(r.step[1])}: ${r.step[2]}`;
+  const label = `${f.id}${stepNumber(f, r.idx)} ${name(r.step[0])} ${labels.to} ${name(r.step[1])}: ${r.step[2]}`;
   const base = `<path class="fp${f.dash ? ' dashed' : ''}" data-edge="${f.id}${r.idx + 1}" data-from="${r.step[0]}" data-to="${r.step[1]}" d="${d}" stroke="var(--f${f.id})" ${f.dash ? `stroke-dasharray="${f.dash}" ` : ''}style="--L:-${L}px;--D:${(L / 36).toFixed(2)}s" marker-end="url(#${p}m${f.id})"><title>${esc(label)}</title></path>`;
   const pulse = f.dash ? '' : `<path class="pulse" d="${d}" stroke-dasharray="${PULSE}" style="--L:-24px;--D:0.6s"/>`;
   return `<g data-f="${f.id}" data-flow="${f.id}">${base}${pulse}</g>`;
 }
 
 function badgeSvg(b) {
-  const f = b.r.flow, label = `${f.id}${b.r.idx + 1}`;
+  const f = b.r.flow, label = `${f.id}${stepNumber(f, b.r.idx)}`;
   const txt = b.vert
     ? `<text x="${b.x + b.w / 2}" y="${b.y + 10}">${label[0]}</text><text x="${b.x + b.w / 2}" y="${b.y + 20}">${label.slice(1)}</text>`
     : `<text x="${b.x + b.w / 2}" y="${b.y + 10.5}">${label}</text>`;
@@ -52,7 +53,7 @@ function legendHtml(flows, labels, colour, p) {
 }
 
 function cardsHtml(flows, name, colour, p) {
-  return flows.map((f) => `<section class="card" data-card="${f.id}" data-arch-legend="${p}"><h3><span class="key" style="background:${colour.get(f.id)}">${f.id}</span>${esc(f.name)}</h3><ol>${f.steps.map(([a, b, t], i) => `<li><span class="sn">${f.id}${i + 1}</span><span><strong>${esc(name(a))} → ${esc(name(b))}</strong> ${esc(t)}</span></li>`).join('')}</ol></section>`).join('\n');
+  return flows.map((f) => `<section class="card" data-card="${f.id}" data-arch-legend="${p}"><h3><span class="key" style="background:${colour.get(f.id)}">${f.id}</span>${esc(f.name)}</h3><ol>${f.steps.map(([a, b, t], i) => `<li><span class="sn">${f.id}${stepNumber(f, i)}</span><span><strong>${esc(name(a))} → ${esc(name(b))}</strong> ${esc(t)}</span></li>`).join('')}</ol></section>`).join('\n');
 }
 
 const ISOLATION = { dim: 'opacity:.07;animation:none', hide: 'display:none' };

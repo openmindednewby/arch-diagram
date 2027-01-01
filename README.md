@@ -81,6 +81,7 @@ const model = {
       dash: '8 5',            // optional; SVG dash array; empty = solid line with a moving pulse
       steps: [
         ['user', 'web', 'Opens the app'], // [from id, to id, what happens]; ids are nodes or regions
+        // a fourth value { same: true }: happens at the same time as the step before it and shows the same number
       ],
     },
   ],

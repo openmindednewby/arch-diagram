@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- A step can share the number of the step before it: `['stream', 'serverB', 'The same event', { same: true }]`. Use it when two things happen at the same time. Each arrow keeps its own `data-edge`. `stepNumber(flow, index)` gives the number for a step list of your own.
+
 ## 0.7.2
 
 - The count and the number badge of an `inner` part are checked like those of a node.

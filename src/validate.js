@@ -1,3 +1,5 @@
+import { markError } from './step-number.js';
+
 const ID = /^[A-Za-z0-9_-]+$/;
 const DASH = /^(\d+(\.\d+)?)( \d+(\.\d+)?)*$/;
 
@@ -54,6 +56,7 @@ function checkFlows(model, ids, errors) {
     (f.steps ?? []).forEach(([a, b], i) => {
       if (!ids.has(a) || !ids.has(b)) errors.push(`flow ${f.id}${i + 1}: unknown endpoint ${ids.has(a) ? b : a}`);
       else if (a === b) errors.push(`flow ${f.id}${i + 1}: from and to are the same`);
+      errors.push(...markError(f, i));
     });
   }
 }
