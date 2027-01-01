@@ -29,5 +29,5 @@ export function nodeSvg(n, flowsIn) {
   const lines = n.s.map((s, i) => `<text class="ns" x="${n.x + 10}" y="${top + i * LINE}"${n.detailKeys ? ` data-detail="${n.detailKeys[i]}"` : ''}>${esc(s)}</text>`).join('');
   const count = n.count ? `<text class="nc" x="${n.x + n.w - 8}" y="${n.y + 21}">×${n.count}</text>` : '';
   const badge = hasBadge ? badgeSvg(n) : '';
-  return `<g class="node${n.later ? ' later' : ''}" data-node="${n.id}" data-kind="${esc(n.kind ?? 'node')}" data-in="${[...flowsIn].join(' ')}"${n.inside ? ` data-inside="${n.inside}"` : ''}${linkAttrs(n)}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.shape === 'actor' ? 16 : 6}"/>${badge}${title}${lines}${count}${hitSvg(n)}</g>`;
+  return `<g class="node${n.later ? ' later' : ''}" data-node="${n.id}" data-kind="${esc(n.kind ?? 'node')}" data-in="${[...flowsIn].join(' ')}"${n.inside ? ` data-inside="${esc(n.inside)}"` : ''}${linkAttrs(n)}><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.shape === 'actor' ? 16 : 6}"/>${badge}${title}${lines}${count}${hitSvg(n)}</g>`;
 }

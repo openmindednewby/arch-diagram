@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- A model given to `render` with `inner` parts is checked: the holder must be a node of the model and the place must be numbers. Before, markup in these values reached the drawing. Plans were not affected.
+
 ## 0.7.0
 
 - Plans: a part can be drawn inside another one with `inside: '<part id>'`, for a timer, a loop or a private field of a class. The holder grows round its parts, and the arrows between them stay inside it. Such a part needs no `row`, `order` or `region`.

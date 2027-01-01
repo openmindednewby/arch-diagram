@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { drawPlan, planModel, renderPlan } from '../src/plan.js';
 import { validatePlan } from '../src/plan-validate.js';
+import { render } from '../src/render.js';
 import { textOverflows } from '../src/fit.js';
 
 const VIEWS = ['wide', 'phone'];
@@ -71,5 +72,24 @@ describe('a part inside another part', () => {
     plan.parts.find((p) => p.id === 'session').inside = 'token';
 
     assert.deepEqual(validatePlan(plan), ['part timer: inside names an unknown part nobody', 'part session: token is itself inside another part']);
+  });
+
+  for (const [name, change, problem] of [
+    ['a holder name that is markup', { inside: 'loop"><script>' }, /part timer: inside must name a node/],
+    ['a place that is markup', { x: '1"><script>' }, /part timer: needs x, y, w and h as numbers/],
+  ]) {
+    it(`with ${name} in a model given to render, is refused`, () => {
+      const model = planModel(classPlan());
+      Object.assign(model.inner.find((n) => n.id === 'timer'), change);
+
+      assert.throws(() => render(model), problem);
+    });
+  }
+
+  it('with a holder text height that is markup in a model given to render, is refused', () => {
+    const model = planModel(classPlan());
+    model.nodes.find((n) => n.id === 'loop').own = '1"><script>';
+
+    assert.throws(() => render(model), /node loop: own must be a number/);
   });
 });

@@ -33,6 +33,15 @@ function checkPlacement(model, errors) {
   }
 }
 
+function checkInner(model, errors) {
+  const holders = new Set(model.nodes.map((n) => n.id));
+  for (const n of model.nodes) if (n.holds && !Number.isFinite(n.own)) errors.push(`node ${n.id}: own must be a number`);
+  for (const n of model.inner ?? []) {
+    if (!holders.has(n.inside)) errors.push(`part ${n.id}: inside must name a node`);
+    if (!['x', 'y', 'w', 'h'].every((k) => Number.isFinite(n[k]))) errors.push(`part ${n.id}: needs x, y, w and h as numbers`);
+  }
+}
+
 function checkFlows(model, ids, errors) {
   const flowIds = new Set();
   for (const f of model.flows) {
@@ -54,6 +63,7 @@ export function validateModel(model) {
   if (!model || !Array.isArray(model.regions) || !Array.isArray(model.nodes) || !Array.isArray(model.flows)) return ['model needs regions, nodes and flows arrays'];
   const ids = checkIds(model, errors);
   checkPlacement(model, errors);
+  checkInner(model, errors);
   checkFlows(model, ids, errors);
   if (model.layout !== undefined && model.layout !== 'layers') errors.push('layout must be "layers" when set');
   if (model.phone !== undefined && typeof model.phone !== 'boolean') errors.push('phone must be true or false');
