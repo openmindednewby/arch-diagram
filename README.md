@@ -190,6 +190,7 @@ const payload = createPayload({
 });
 payload.html({ type: 4, invocationId: '2', target: 'OpenQuarter' });          // JSON, comments, lists of values
 payload.css;                                                                  // once per page
+payload.mount(document);                                                      // once: hover shows the values of a code, a click keeps them
 payload.problems(message);                                                    // [] when every field is explained
 ```
 

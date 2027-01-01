@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- `createPayload`: the values of a code no longer open inside the JSON. An info mark shows them in a card over the text on hover or focus; a click keeps the card. Call `payload.mount(root)` once in the browser; without it the marks do nothing.
+
 ## 0.9.0
 
 - `createPayload`: draws a message as JSON with a comment beside every field. A field that holds a code lists all its values, on the right, with the current one marked. `problems(value)` names fields without a comment and codes outside their list, for the check of a page.

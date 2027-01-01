@@ -1,4 +1,5 @@
 import { esc } from './esc.js';
+import { mountMarks } from './payload-mount.js';
 
 /** The message types of the JSON protocol of SignalR, from its public specification. */
 export const SIGNALR_TYPES = [
@@ -15,7 +16,7 @@ const own = (map, key) => (map && Object.hasOwn(map, key) ? map[key] : undefined
 
 /**
  * Draws messages as JSON, one field per line, its comment beside it. A field that holds a code also lists
- * all its values, which open on the right, under the comment.
+ * all its values: an info mark at the end of the line shows them in a card above the text (see `mount`).
  * `meanings`: { field: text }. `codes`: { field: [[code, name, meaning], ...] } or a function (value, owner) => that list.
  */
 export function createPayload({ meanings = {}, codes = {}, prefix = 'ad-pl-' } = {}) {
@@ -39,12 +40,13 @@ export function createPayload({ meanings = {}, codes = {}, prefix = 'ad-pl-' } =
     return text || own(meanings, field) || '';
   }
 
-  /** The right side of a line: the comment, and for a code the list of all its values. */
+  /** The right side of a line: the comment, and for a code the info mark with the list of its values. */
   function note(text, field, value, owner) {
     const found = field ? valuesOf(field, value, owner) : null, html = text ? `<i>// ${esc(text)}</i>` : '';
     if (!found) return html;
     const rows = found.rows.map((row) => `<li${row.isNow ? ` class="${prefix}current" aria-current="true"` : ''}><b>${esc(row.code ?? '')}</b><b>${esc(row.name)}</b><span>${esc(row.meaning)}</span></li>`);
-    return `<details class="${prefix}codes"><summary>${html}<span>All ${rows.length} values</span></summary><ul>${rows.join('')}</ul></details>`;
+    const label = `All ${rows.length} values`;
+    return `<span class="${prefix}codes">${html}<span class="${prefix}info" role="button" tabindex="0" aria-expanded="false" aria-label="${label} of ${esc(field)}"><b aria-hidden="true">i</b>${label}</span><ul class="${prefix}choices" popover="manual" aria-label="${label} of ${esc(field)}">${rows.join('')}</ul></span>`;
   }
 
   /** One line; `code` is HTML, so escape what goes in it. */
@@ -84,7 +86,7 @@ export function createPayload({ meanings = {}, codes = {}, prefix = 'ad-pl-' } =
     return [...found];
   }
 
-  return { lines, line, note, comment, valuesOf, problems, html: (value, options) => `<div class="${prefix}json">${lines(value, options)}</div>`, css: payloadCss(prefix) };
+  return { lines, line, note, comment, valuesOf, problems, mount: (root) => mountMarks(root, prefix), html: (value, options) => `<div class="${prefix}json">${lines(value, options)}</div>`, css: payloadCss(prefix) };
 }
 
 /** Styles of a payload. Colours come from variables of the host page, each with a fallback. */
@@ -92,8 +94,11 @@ function payloadCss(p) {
   return `.${p}json{--pl-box:var(--box,#f3f5f4);--pl-soft:var(--soft,#5c6962);--pl-accent:var(--accent,#14614a);background:var(--pl-box);border-radius:4px;padding:8px 12px;font:13.5px/1.5 Consolas,monospace}
 .${p}l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:1px 0}.${p}l code{background:none;padding:0;font:inherit;overflow-wrap:anywhere}.${p}l b{font-weight:600}
 .${p}l i{font:14px/1.45 system-ui,sans-serif;color:var(--pl-soft)}.${p}because i{color:var(--pl-accent);font-weight:600}.${p}empty code{color:var(--pl-soft)}
-.${p}codes{min-width:0;margin:0;padding:0;font:14px/1.45 system-ui,sans-serif}.${p}codes>summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:0;min-height:0;cursor:pointer;list-style:none}.${p}codes>summary::-webkit-details-marker{display:none}
-.${p}codes>summary span{flex:none;color:var(--pl-accent);font-weight:600}.${p}codes>summary span::after{content:" \\25B8"}.${p}codes[open]>summary span::after{content:" \\25BE"}
-.${p}codes ul{list-style:none;margin:2px 0 8px;padding:0;border-left:2px solid var(--pl-accent)}.${p}codes li{display:grid;grid-template-columns:24px minmax(0,8.5em) minmax(0,1fr);gap:8px;margin:0;padding:2px 6px;color:var(--pl-soft)}.${p}codes li b{overflow-wrap:anywhere}.${p}codes li.${p}current{background:var(--pl-accent);color:#fff}
+.${p}codes{min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:14px/1.45 system-ui,sans-serif}
+.${p}info{flex:none;color:var(--pl-accent);font-weight:600;cursor:pointer;border-radius:3px;white-space:nowrap}.${p}info b{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:5px;border:1.5px solid currentColor;border-radius:50%;font:700 10px/1 Georgia,serif}
+.${p}info:hover b,.${p}info[aria-expanded=true] b{background:var(--pl-accent);border-color:var(--pl-accent);color:#fff}.${p}info:focus-visible{outline:2px solid var(--pl-accent);outline-offset:2px}
+.${p}choices{position:fixed;inset:auto;box-sizing:border-box;width:min(460px,calc(100vw - 16px));max-height:min(440px,calc(100vh - 16px));overflow:auto;margin:0;padding:6px;list-style:none;border:1px solid var(--pl-accent);border-radius:6px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font:14px/1.4 system-ui,sans-serif}
+.${p}choices li{display:grid;grid-template-columns:26px minmax(0,10.5em) minmax(0,1fr);gap:8px;margin:0;padding:3px 8px;border-radius:3px;color:var(--soft,#5c6962)}.${p}choices li b{overflow-wrap:anywhere;font-weight:600}.${p}choices li.${p}current{background:var(--accent,#14614a);color:#fff}
+@media(prefers-reduced-motion:no-preference){.${p}choices:popover-open{animation:${p}in .12s ease-out}@keyframes ${p}in{from{opacity:0;transform:translateY(-3px)}}}
 @media(max-width:700px){.${p}l{grid-template-columns:minmax(0,1fr);gap:0;padding:3px 0}.${p}l>i,.${p}codes{padding-left:16px}}`;
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPayload, SIGNALR_TYPES } from '../src/index.js';
+import { listPlace } from '../src/payload-mount.js';
 
 const MEANINGS = { type: 'which kind', invocationId: 'number of the stream', target: 'the method', items: 'the list', state: 'how it stands' };
 const payload = createPayload({ meanings: MEANINGS, codes: { type: SIGNALR_TYPES, state: (value, owner) => (owner.id ? [[0, 'OPEN', 'waits']] : [[0, 'NEW', 'just made']]) } });
@@ -11,13 +12,13 @@ test('a field has its comment on its own line', () => {
 
 test('a code says what it means, and lists every value with the current one marked', () => {
   const html = payload.html({ type: 4 });
-  assert.match(html, /\/\/ StreamInvocation: open a stream<\/i><span>All 9 values<\/span>/);
+  assert.match(html, /\/\/ StreamInvocation: open a stream<\/i>.*All 9 values<\/span>/);
   assert.equal(html.match(/<li/g).length, 9);
   assert.deepEqual(html.match(/aria-current="true"><b>\d/g), ['aria-current="true"><b>4']);
 });
 
-test('the list stands inside the right side of the line, after the code', () => {
-  assert.match(payload.html({ type: 4 }), /<\/code><details class="ad-pl-codes"><summary><i>/);
+test('the list floats: closed at first, opened by a mark that a keyboard can reach', () => {
+  assert.match(payload.html({ type: 4 }), /<\/code><span class="ad-pl-codes"><i>.*role="button" tabindex="0" aria-expanded="false".*<ul class="ad-pl-choices" popover="manual"/);
 });
 
 test('a text for one message wins over the general meaning', () => {
@@ -47,6 +48,13 @@ test('a field named like a built-in has no list and no comment by accident', () 
 });
 
 test('empty values, lists and nesting keep the JSON readable', () => {
-  const text = payload.lines({ type: null, items: [1, 2], nested: { target: '' }, rows: [{ target: 'a' }] }).replace(/<(i|details)\b.*?<\/\1>/g, '').replace(/<\/div>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"');
+  const text = payload.lines({ type: null, items: [1, 2], nested: { target: '' }, rows: [{ target: 'a' }] }).replace(/<\/code>.*?<\/div>/g, '</code></div>').replace(/<\/div>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"');
   assert.deepEqual(JSON.parse(text), { type: null, items: [1, 2], nested: { target: '' }, rows: [{ target: 'a' }] });
+});
+
+test('a list stands under its mark, above it when there is no room, and never outside the window', () => {
+  const view = { width: 1000, height: 800 }, list = { width: 400, height: 200 };
+  assert.deepEqual(listPlace({ top: 100, bottom: 120, right: 900 }, list, view), { left: 500, top: 126 });
+  assert.deepEqual(listPlace({ top: 700, bottom: 720, right: 900 }, list, view), { left: 500, top: 494 });
+  assert.deepEqual(listPlace({ top: 10, bottom: 30, right: 200 }, { width: 344, height: 620 }, { width: 360, height: 640 }), { left: 8, top: 12 });
 });
