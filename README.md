@@ -178,3 +178,21 @@ figures are printed as you give them; the package does not add them up. A host p
 paper gets small text: give that page `@page { size: A4 landscape }`.
 
 `npm run story` writes the two example plans to `story/` as pages.
+
+## Messages beside a diagram
+
+```js
+import { createPayload, SIGNALR_TYPES } from '@dloizides/arch-diagram';
+
+const payload = createPayload({
+  meanings: { invocationId: 'number of the stream', target: 'the method' },   // one text per field
+  codes: { type: SIGNALR_TYPES, side: [[1, 'B', 'buy'], [2, 'S', 'sell']] },  // [code, name, meaning]
+});
+payload.html({ type: 4, invocationId: '2', target: 'OpenQuarter' });          // JSON, comments, lists of values
+payload.css;                                                                  // once per page
+payload.problems(message);                                                    // [] when every field is explained
+```
+
+A list in `codes` can be a function `(value, owner) => list` when one field name means different things. `html` and
+`lines` take `{ special: { field: text }, reason(field, parent), decimals: [fields] }` for texts of one message.
+Colours follow `--box`, `--soft` and `--accent` of the page. Give two sets on one page different `prefix` values.

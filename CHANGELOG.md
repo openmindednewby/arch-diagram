@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- `createPayload`: draws a message as JSON with a comment beside every field. A field that holds a code lists all its values, on the right, with the current one marked. `problems(value)` names fields without a comment and codes outside their list, for the check of a page.
+- `SIGNALR_TYPES`: the nine message types of SignalR.
+
 ## 0.8.0
 
 - A step can share the number of the step before it: `['stream', 'serverB', 'The same event', { same: true }]`. Use it when two things happen at the same time. Each arrow keeps its own `data-edge`. `stepNumber(flow, index)` gives the number for a step list of your own.
