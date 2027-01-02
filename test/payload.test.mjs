@@ -18,7 +18,7 @@ test('a code says what it means, and lists every value with the current one mark
 });
 
 test('the list floats: closed at first, opened by a mark that a keyboard can reach', () => {
-  assert.match(payload.html({ type: 4 }), /<\/code><span class="ad-pl-codes"><i>.*role="button" tabindex="0" aria-expanded="false".*<ul class="ad-pl-choices" popover="manual"/);
+  assert.match(payload.html({ type: 4 }), /<\/code><span class="ad-pl-says ad-pl-codes"><i>.*role="button" tabindex="0" aria-expanded="false".*<div class="ad-pl-choices" popover="manual"/);
 });
 
 test('a text for one message wins over the general meaning', () => {
@@ -57,4 +57,17 @@ test('a list stands under its mark, above it when there is no room, and never ou
   assert.deepEqual(listPlace({ top: 100, bottom: 120, right: 900 }, list, view), { left: 500, top: 126 });
   assert.deepEqual(listPlace({ top: 700, bottom: 720, right: 900 }, list, view), { left: 500, top: 494 });
   assert.deepEqual(listPlace({ top: 10, bottom: 30, right: 200 }, { width: 344, height: 620 }, { width: 360, height: 640 }), { left: 8, top: 12 });
+});
+
+test('a comment is short on the line, and says the rest behind its mark', () => {
+  const own = createPayload({ meanings: { id: 'number of the stream || the browser picks it' } }), html = own.html({ id: 1 });
+  assert.match(html, /<i>\/\/ number of the stream<\/i><span class="ad-pl-info"/);
+  assert.match(html, /popover="manual"[^>]*><p>the browser picks it<\/p><\/div>/);
+  assert.deepEqual(own.problems({ id: 1 }), []);
+});
+
+test('problems refuses a comment that is too long for its line', () => {
+  const long = 'x'.repeat(51), own = (text) => createPayload({ meanings: { id: text } }).problems({ id: 1 });
+  assert.deepEqual(own(long), ['the comment for "id" has 51 characters, at most 50: say the rest after ||']);
+  assert.deepEqual(own(`short || ${long}`), []);
 });

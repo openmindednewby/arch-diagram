@@ -194,6 +194,7 @@ payload.mount(document);                                                      //
 payload.problems(message);                                                    // [] when every field is explained
 ```
 
-A list in `codes` can be a function `(value, owner) => list` when one field name means different things. `html` and
+Keep a comment to a few words. `'number of the stream || The browser picks it.'` shows the second part behind an info mark;
+`problems` refuses more than 50 characters on the line (`longest`). A list in `codes` can be a function `(value, owner) => list` when one field name means different things. `html` and
 `lines` take `{ special: { field: text }, reason(field, parent), decimals: [fields] }` for texts of one message.
 Colours follow `--box`, `--soft` and `--accent` of the page. Give two sets on one page different `prefix` values.

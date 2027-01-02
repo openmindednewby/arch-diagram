@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+- `createPayload`: a comment can be `'short text || the longer explanation'`. The line shows the short text; an info mark "More" shows the rest in the same card as the values of a code. `note` takes another comment sign as its last argument, for SQL.
+- `problems` refuses a comment of more than 50 characters on the line (`longest` changes the limit).
+
 ## 0.10.0
 
 - `createPayload`: the values of a code no longer open inside the JSON. An info mark shows them in a card over the text on hover or focus; a click keeps the card. Call `payload.mount(root)` once in the browser; without it the marks do nothing.
