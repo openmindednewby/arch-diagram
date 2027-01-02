@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+- `drawDuct(path, lanes)`: several streams on one connection are one pipe with one line inside for each stream. `isPipe: false` draws only the lines. `laneD(points, offset)` gives the path of one line.
+
 ## 0.11.0
 
 - `createPayload`: a comment can be `'short text || the longer explanation'`. The line shows the short text; an info mark "More" shows the rest in the same card as the values of a code. `note` takes another comment sign as its last argument, for SQL.

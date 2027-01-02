@@ -198,3 +198,8 @@ Keep a comment to a few words. `'number of the stream || The browser picks it.'`
 `problems` refuses more than 50 characters on the line (`longest`). A list in `codes` can be a function `(value, owner) => list` when one field name means different things. `html` and
 `lines` take `{ special: { field: text }, reason(field, parent), decimals: [fields] }` for texts of one message.
 Colours follow `--box`, `--soft` and `--accent` of the page. Give two sets on one page different `prefix` values.
+
+## Several streams on one connection
+
+`drawDuct(path, ['public', 'private'], { prefix })` turns a drawn arrow into one pipe with one line for each stream.
+Colour the lines with `.<prefix>duct-lane[data-lane=public]`; the pipe is `.<prefix>duct-pipe` and `.<prefix>duct-wall`.
